@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bengalepoxy.com/sitemap.xml
+
