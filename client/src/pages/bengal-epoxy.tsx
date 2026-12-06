@@ -39,6 +39,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { ProtocolMagicBeam } from "@/components/protocol/ProtocolMagicBeam";
 import { BengalEpoxyWatermark } from "@/components/catalog/BengalEpoxyWatermark";
+import { buildBreadcrumbSchema, useRouteSeo } from "@/lib/seo";
 import { featuredBlogPost } from "./bengal-epoxy-blog-data";
 import basicEpoxyImg from "@assets/basic_01_1772258452805.webp";
 import metallicEpoxyImg from "@assets/metalic_1771958042522.webp";
@@ -126,23 +127,22 @@ function TrustpilotReviewCollector() {
 
 const GlassmorphismButton = ({
   onClick,
+  href,
   testid = "button-hero-calc",
 }: {
   onClick: () => void;
+  href?: string;
   testid?: string;
 }) => {
-  return (
-    <button 
-      onClick={onClick}
-      data-testid={testid}
-      className="relative group p-[2px] rounded-full transition-all duration-500 hover:scale-105 active:scale-95 h-11"
-    >
+  const sharedClass =
+    "relative inline-flex items-center justify-center group p-[2px] rounded-full transition-all duration-500 hover:scale-105 active:scale-95 h-11";
+  const inner = (
+    <>
       {/* 1. Animated Hue-Shift Border */}
       <div className="absolute inset-0 rounded-full opacity-40 blur-sm group-hover:opacity-100 group-hover:blur-md transition-all duration-700 bg-gradient-to-r from-teal-400 via-indigo-500 via-purple-500 via-orange-400 to-teal-400 bg-[length:200%_auto] animate-[hue-rotate_4s_ease_infinite]"></div>
-      
+
       {/* 2. Glassmorphic Body */}
       <div className="relative px-8 py-0 rounded-full bg-white/40 backdrop-blur-2xl border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] flex items-center justify-center group-hover:bg-white/60 transition-all duration-300 h-full">
-        
         {/* 3. Internal Shimmer Sweep */}
         <div className="absolute inset-0 overflow-hidden rounded-full pointer-events-none">
           <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
@@ -152,6 +152,33 @@ const GlassmorphismButton = ({
           Calculate My Price
         </span>
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          onClick();
+        }}
+        data-testid={testid}
+        className={sharedClass}
+      >
+        {inner}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testid}
+      className={sharedClass}
+    >
+      {inner}
     </button>
   );
 };
@@ -1034,21 +1061,28 @@ function ScrollSpyNav(props: {
   active: string;
   onJump: (id: string) => void;
 }) {
+  const [, setLocation] = useLocation();
   const links = [
     { id: "protocol", label: "Process" },
-    { id: "services", label: "Services" },
+    { id: "services", label: "Services", desktopOnly: true },
     { id: "packages", label: "Packages" },
-    { id: "guarantee", label: "Warranty" },
+    { id: "guarantee", label: "Warranty", desktopOnly: true },
     { id: "pricing", label: "Calculator" },
     { id: "gallery", label: "Gallery" },
   ];
 
   return (
-    <div className="sticky top-0 z-50 border-b border-border/70 bg-background/75 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav
+      aria-label="Primary navigation"
+      className="sticky top-0 z-50 border-b border-border/70 bg-background/75 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <button
-          type="button"
-          onClick={() => props.onJump("top")}
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            props.onJump("top");
+          }}
           className="group inline-flex items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold"
           data-testid="button-nav-home"
         >
@@ -1059,17 +1093,21 @@ function ScrollSpyNav(props: {
               বাংলার প্রিমিয়াম ফ্লোরিং
             </span>
           </span>
-        </button>
+        </a>
 
         <div className="hidden items-center gap-1 rounded-full border border-border/70 bg-white/70 p-1 text-xs shadow-xs backdrop-blur sm:flex">
           {links.map((l) => {
             const isActive = props.active === l.id;
             return (
-              <button
+              <a
                 key={l.id}
-                type="button"
-                onClick={() => props.onJump(l.id)}
+                href={`#${l.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  props.onJump(l.id);
+                }}
                 className={
+                  (l.desktopOnly ? "hidden lg:inline-flex " : "inline-flex ") +
                   "rounded-full px-3 py-2 font-semibold transition " +
                   (isActive
                     ? "bg-foreground text-background"
@@ -1078,35 +1116,58 @@ function ScrollSpyNav(props: {
                 data-testid={`button-nav-${l.id}`}
               >
                 {l.label}
-              </button>
+              </a>
             );
           })}
+          <a
+            href="/catalogue"
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation("/catalogue");
+            }}
+            className="inline-flex rounded-full px-3 py-2 font-semibold text-foreground/80 transition hover:bg-foreground/5"
+            data-testid="button-nav-catalogue"
+          >
+            Catalogue
+          </a>
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation("/blog");
+            }}
+            className="inline-flex rounded-full px-3 py-2 font-semibold text-foreground/80 transition hover:bg-foreground/5"
+            data-testid="button-nav-blog"
+          >
+            Blog
+          </a>
         </div>
 
         <div className="flex items-center gap-2">
           <a
             href="#contact"
-            className="hidden sm:inline-flex"
+            className="relative group hidden sm:inline-flex px-5 py-2 rounded-full overflow-hidden transition-all duration-300 hover:scale-105"
             data-testid="link-nav-contact"
             onClick={(e) => {
               e.preventDefault();
               props.onJump("contact");
             }}
           >
-            <button className="relative group px-5 py-2 rounded-full overflow-hidden transition-all duration-300 hover:scale-105" data-testid="button-nav-cta">
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-700 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></div>
-              
-              {/* Glass shine effect */}
-              <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
-              
-              <span className="relative z-10 flex items-center text-sm font-semibold text-white drop-shadow-sm">
-                Request Quote <ArrowRight className="ml-2 h-4 w-4" />
-              </span>
-            </button>
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-700 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+            {/* Glass shine effect */}
+            <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
+
+            <span className="relative z-10 flex items-center text-sm font-semibold text-white drop-shadow-sm">
+              Request Quote <ArrowRight className="ml-2 h-4 w-4" />
+            </span>
           </a>
-          <button
-            type="button"
-            onClick={() => props.onJump("contact")}
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              props.onJump("contact");
+            }}
             className="relative inline-flex items-center gap-2 rounded-full overflow-hidden transition-all duration-300 hover:scale-105 group sm:hidden"
             data-testid="button-nav-cta-mobile"
           >
@@ -1118,10 +1179,10 @@ function ScrollSpyNav(props: {
             <span className="relative z-10 flex items-center px-3 py-2 text-xs font-semibold text-white drop-shadow-sm">
               Quote <ArrowRight className="h-4 w-4 ml-1" />
             </span>
-          </button>
+          </a>
         </div>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -1443,11 +1504,19 @@ function ProductCarousel(props: {
                   <ChevronRight className="h-5 w-5" />
                 </button>
                 <Button
+                  asChild
                   className="rounded-full flex-1 sm:flex-none"
-                  onClick={props.onViewCatalogue}
                   data-testid="button-product-to-catalogue"
                 >
-                  View catalogue <ArrowRight className="ml-2 h-4 w-4" />
+                  <a
+                    href="/catalogue"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      props.onViewCatalogue();
+                    }}
+                  >
+                    View catalogue <ArrowRight className="ml-2 h-4 w-4" />
+                  </a>
                 </Button>
               </div>
             </div>
@@ -1642,6 +1711,30 @@ export default function BengalEpoxyLanding() {
       ],
     };
   }, []);
+
+  useRouteSeo({
+    title: "Bengal Epoxy | Metallic, Seamless & Industrial Epoxy Flooring in Kolkata & West Bengal",
+    description:
+      "Bengal Epoxy is West Bengal's premier epoxy flooring specialist serving Kolkata, Kharagpur, Medinipur, Jhargram & Bankura—seamless 3mm monocolor, 5mm metallic flow, marble-inspired, 3D optical, waterproofing, ESD anti-static & 5mm–6mm heavy industrial epoxy floors with free site inspections.",
+    canonicalPath: "/",
+    ogType: "website",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        buildBreadcrumbSchema([{ name: "Home", path: "/" }]),
+        {
+          "@type": "SiteNavigationElement",
+          name: ["Epoxy Catalogue", "Floor Cost Calculator", "Epoxy Flooring Blog", "Book Free Site Visit"],
+          url: [
+            "https://bengalepoxy.com/catalogue",
+            "https://bengalepoxy.com/#pricing",
+            "https://bengalepoxy.com/blog",
+            "https://bengalepoxy.com/#contact",
+          ],
+        },
+      ],
+    },
+  });
 
   const faqItemsPerPage = 5;
   const faqPageSlices = Array.from(
@@ -1972,20 +2065,21 @@ export default function BengalEpoxyLanding() {
               >Bengal Epoxy brings a premium epoxy flooring experience—metallic swirls, 3D prints, flex durability, and industrial strength—wrapped in subtle Bengali artistry.</p>
 
               <div className="be-rise be-rise-4 mt-7 flex flex-col gap-3 sm:flex-row sm:items-center justify-center lg:justify-start">
-                <GlassmorphismButton onClick={() => jump("pricing")} testid="button-hero-calc" />
-                <button
-                  type="button"
-                  onClick={() => {
+                <GlassmorphismButton href="#pricing" onClick={() => jump("pricing")} testid="button-hero-calc" />
+                <a
+                  href="/catalogue"
+                  onClick={(e) => {
+                    e.preventDefault();
                     setLocation("/catalogue");
                   }}
-                  className="be-pulse-cta-orange group relative h-11 rounded-full border border-orange-300/65 bg-gradient-to-br from-[#E06A12] via-[#ff6b1a] to-[#CC5406] px-8 text-sm font-semibold text-white shadow-[0_18px_36px_-16px_rgba(204,84,6,0.82)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-0.5 hover:from-[#CC5406] hover:via-[#b84a05] hover:to-[#A84305] hover:shadow-[0_22px_44px_-16px_rgba(204,84,6,0.92)] active:scale-[0.98]"
+                  className="be-pulse-cta-orange group relative inline-flex h-11 items-center justify-center rounded-full border border-orange-300/65 bg-gradient-to-br from-[#E06A12] via-[#ff6b1a] to-[#CC5406] px-8 text-sm font-semibold text-white shadow-[0_18px_36px_-16px_rgba(204,84,6,0.82)] transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-0.5 hover:from-[#CC5406] hover:via-[#b84a05] hover:to-[#A84305] hover:shadow-[0_22px_44px_-16px_rgba(204,84,6,0.92)] active:scale-[0.98]"
                   data-testid="button-hero-catalogue"
                 >
                   <span className="relative z-10 inline-flex items-center gap-2">
                     <span>Open Catalogue</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1" />
                   </span>
-                </button>
+                </a>
               </div>
 
               <div className="be-rise be-rise-5 mt-9 grid gap-3 grid-cols-1 sm:grid-cols-3">
@@ -2298,9 +2392,10 @@ export default function BengalEpoxyLanding() {
                                 ? "Obsidian Mirror Sealed — Ready for Your Space"
                                 : "7-Step Quality Signed Off"}
                             </span>
-                            <button
-                              type="button"
+                            <a
+                              href="/catalogue"
                               onClick={(e) => {
+                                e.preventDefault();
                                 e.stopPropagation();
                                 setLocation("/catalogue");
                               }}
@@ -2313,7 +2408,7 @@ export default function BengalEpoxyLanding() {
                             >
                               <span>Explore Catalogue</span>
                               <ArrowRight className="h-3.5 w-3.5" />
-                            </button>
+                            </a>
                           </div>
                         </div>
                       </div>
@@ -3392,18 +3487,25 @@ export default function BengalEpoxyLanding() {
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button
+                    asChild
                     className="be-shimmer h-11 rounded-full border border-orange-500/70 bg-linear-to-r from-[#ff7a1a] via-[#ff6b1a] to-[#ff8c2f] px-6 text-white shadow-[0_14px_36px_rgba(249,115,22,0.28)] transition hover:border-orange-600 hover:brightness-105"
-                    onClick={() => {
-                      setLocation(`/blog/${featuredBlogPost.slug}`);
-                    }}
                     data-testid="button-blog-read"
                   >
-                    Read Blog
-                    <ArrowRight className="h-4 w-4" />
+                    <a
+                      href={`/blog/${featuredBlogPost.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setLocation(`/blog/${featuredBlogPost.slug}`);
+                      }}
+                    >
+                      Read Blog
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
                   </Button>
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <a
+                    href="/blog"
+                    onClick={(e) => {
+                      e.preventDefault();
                       setLocation("/blog");
                     }}
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/6 px-6 text-sm font-semibold text-white transition hover:border-teal-300/50 hover:bg-white/10"
@@ -3411,7 +3513,7 @@ export default function BengalEpoxyLanding() {
                   >
                     View All Blogs
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>

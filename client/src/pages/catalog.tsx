@@ -20,6 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { buildBreadcrumbSchema, useRouteSeo } from "@/lib/seo";
 import {
   ProtectedImageLightbox,
   type ProtectedLightboxImage,
@@ -111,13 +112,28 @@ export default function CatalogPage() {
   const [calcArea, setCalcArea] = useState<number>(450);
   const [calcCondition, setCalcCondition] = useState<"New" | "Good" | "Needs Repair">("Good");
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "Bengal Epoxy | Architectural Surfaces & Systems Catalogue";
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useRouteSeo({
+    title: "Bengal Epoxy | Architectural Surfaces & Systems Catalogue",
+    description:
+      "Explore Bengal Epoxy's resin flooring catalogue: Metallic Flow, 3D Optical UV Vinyl, Seamless Monocolor, Granular Terrazzo, ESD Anti-Static & Heavy-Duty Industrial Epoxy across Kolkata & West Bengal.",
+    canonicalPath: "/catalogue",
+    ogType: "website",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Catalogue", path: "/catalogue" },
+        ]),
+        {
+          "@type": "CollectionPage",
+          name: "Bengal Epoxy Architectural Surfaces & Systems Catalogue",
+          url: "https://bengalepoxy.com/catalogue",
+          isPartOf: { "@id": "https://bengalepoxy.com/#website" },
+        },
+      ],
+    },
+  });
 
   // Global Escape handler for modals/drawers
   useEffect(() => {
@@ -1503,62 +1519,86 @@ export default function CatalogPage() {
               Quick Links
             </div>
             <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs text-white/75">
-              <button
-                type="button"
-                onClick={() => setLocation("/")}
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLocation("/");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Home
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("book-hero")}
+              </a>
+              <a
+                href="#book-hero"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("book-hero");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 3D Book Hero
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("guided-finder")}
+              </a>
+              <a
+                href="#guided-finder"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("guided-finder");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Floor Finder
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("catalogue")}
+              </a>
+              <a
+                href="#catalogue"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("catalogue");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Systems Catalogue
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("craft-story")}
+              </a>
+              <a
+                href="#craft-story"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("craft-story");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Before &amp; After
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("calculator")}
+              </a>
+              <a
+                href="#calculator"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("calculator");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Cost Estimator
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("specialized-services")}
+              </a>
+              <a
+                href="#specialized-services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("specialized-services");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 More Services
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocation("/blog")}
+              </a>
+              <a
+                href="/blog"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLocation("/blog");
+                }}
                 className="text-center transition hover:text-orange-300 md:text-left"
               >
                 Blog &amp; Insights
-              </button>
+              </a>
             </div>
           </div>
 

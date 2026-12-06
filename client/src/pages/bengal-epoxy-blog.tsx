@@ -1,33 +1,52 @@
-import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { buildBreadcrumbSchema, useRouteSeo } from "@/lib/seo";
 import { blogPosts, featuredBlogPost } from "./bengal-epoxy-blog-data";
 
 export default function BengalEpoxyBlogHome() {
   const [, setLocation] = useLocation();
 
-  useEffect(() => {
-    document.title = "Bengal Epoxy Blog";
-    return () => {
-      document.title = "Bengal Epoxy";
-    };
-  }, []);
+  useRouteSeo({
+    title: "Bengal Epoxy Blog | Epoxy Flooring Guides & Cost Insights",
+    description:
+      "Practical guides on metallic vs solid epoxy, Kolkata home floor upgrades, Haldia industrial epoxy coatings, and real before-and-after epoxy floor transformations.",
+    canonicalPath: "/blog",
+    ogType: "website",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ]),
+        {
+          "@type": "Blog",
+          name: "Bengal Epoxy Blog",
+          url: "https://bengalepoxy.com/blog",
+          publisher: { "@id": "https://bengalepoxy.com/#organization" },
+        },
+      ],
+    },
+  });
 
   return (
     <div className="min-h-screen bg-[#110d0a] text-[#f7efe7]">
       <div className="border-b border-white/10 bg-[#120d09]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setLocation("/")}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation("/");
+            }}
             className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white transition hover:border-orange-400/40 hover:bg-white/10"
             data-testid="button-blog-home-back"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to home
-          </button>
+          </a>
           <div
             className="rounded-full border border-orange-400/25 bg-orange-500/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-200"
             data-testid="text-blog-home-nav-label"
@@ -58,16 +77,25 @@ export default function BengalEpoxyBlogHome() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button
+                asChild
                 className="be-shimmer h-11 rounded-full border border-orange-500/70 bg-linear-to-r from-[#ff7a1a] via-[#ff6b1a] to-[#ff8c2f] px-6 text-white shadow-[0_14px_36px_rgba(249,115,22,0.28)] transition hover:border-orange-600 hover:brightness-105"
-                onClick={() => setLocation(`/blog/${featuredBlogPost.slug}`)}
                 data-testid="button-blog-home-read-featured"
               >
-                Read featured blog
-                <ArrowRight className="h-4 w-4" />
+                <a
+                  href={`/blog/${featuredBlogPost.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLocation(`/blog/${featuredBlogPost.slug}`);
+                  }}
+                >
+                  Read featured blog
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               </Button>
-              <button
-                type="button"
-                onClick={() => {
+              <a
+                href="#blog-home-posts"
+                onClick={(e) => {
+                  e.preventDefault();
                   document.getElementById("blog-home-posts")?.scrollIntoView({
                     behavior: "smooth",
                     block: "start",
@@ -78,7 +106,7 @@ export default function BengalEpoxyBlogHome() {
               >
                 View all blogs
                 <BookOpen className="h-4 w-4" />
-              </button>
+              </a>
             </div>
           </div>
 
@@ -133,12 +161,20 @@ export default function BengalEpoxyBlogHome() {
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Button
+                  asChild
                   className="be-shimmer h-11 rounded-full border border-orange-500/70 bg-linear-to-r from-[#ff7a1a] via-[#ff6b1a] to-[#ff8c2f] px-6 text-white shadow-[0_14px_36px_rgba(249,115,22,0.24)] transition hover:border-orange-600 hover:brightness-105"
-                  onClick={() => setLocation(`/blog/${featuredBlogPost.slug}`)}
                   data-testid="button-blog-home-open-featured"
                 >
-                  Read blog
-                  <ArrowRight className="h-4 w-4" />
+                  <a
+                    href={`/blog/${featuredBlogPost.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setLocation(`/blog/${featuredBlogPost.slug}`);
+                    }}
+                  >
+                    Read blog
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
                 </Button>
                 <a
                   href="https://wa.me/919732990333?text=Hi%20Bengal%20Epoxy,%20I%20read%20your%20blog%20and%20want%20to%20know%20more."
@@ -203,15 +239,18 @@ export default function BengalEpoxyBlogHome() {
                   <p className="mt-3 text-sm leading-7 text-white/65" data-testid={`text-blog-home-post-${index}-excerpt`}>
                     {post.excerpt}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setLocation(`/blog/${post.slug}`)}
+                  <a
+                    href={`/blog/${post.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setLocation(`/blog/${post.slug}`);
+                    }}
                     className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange-300 transition hover:text-orange-200"
                     data-testid={`button-blog-home-post-${index}`}
                   >
                     Read article
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </a>
                 </div>
               </Card>
             ))}

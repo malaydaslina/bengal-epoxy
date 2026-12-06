@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { buildBreadcrumbSchema, useRouteSeo } from "@/lib/seo";
 import NotFound from "@/pages/not-found";
 import { blogPosts } from "./bengal-epoxy-blog-data";
 
@@ -11,12 +11,33 @@ export default function BengalEpoxyBlogArticle() {
   const [, setLocation] = useLocation();
   const post = blogPosts.find((item) => item.slug === params?.slug);
 
-  useEffect(() => {
-    document.title = post ? `${post.shortTitle} | Bengal Epoxy` : "Bengal Epoxy Blog";
-    return () => {
-      document.title = "Bengal Epoxy";
-    };
-  }, [post]);
+  useRouteSeo({
+    title: post ? `${post.shortTitle} | Bengal Epoxy` : "Bengal Epoxy Blog",
+    description:
+      post?.excerpt ??
+      "Practical epoxy flooring guides, residential vs industrial comparisons, and real transformations in Kolkata & West Bengal.",
+    canonicalPath: post ? `/blog/${post.slug}` : "/blog",
+    ogType: post ? "article" : "website",
+    jsonLd: post
+      ? {
+          "@context": "https://schema.org",
+          "@graph": [
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Blog", path: "/blog" },
+              { name: post.shortTitle, path: `/blog/${post.slug}` },
+            ]),
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: post.excerpt,
+              mainEntityOfPage: `https://bengalepoxy.com/blog/${post.slug}`,
+              publisher: { "@id": "https://bengalepoxy.com/#organization" },
+            },
+          ],
+        }
+      : undefined,
+  });
 
   if (!post) {
     return <NotFound />;
@@ -26,15 +47,18 @@ export default function BengalEpoxyBlogArticle() {
     <div className="min-h-screen bg-[#110d0a] text-[#f7efe7]">
       <div className="border-b border-white/10 bg-[#120d09]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setLocation("/blog")}
+          <a
+            href="/blog"
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation("/blog");
+            }}
             className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 text-sm font-semibold text-white transition hover:border-orange-400/40 hover:bg-white/10"
             data-testid="button-blog-article-back"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to blog home
-          </button>
+          </a>
           <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-200/80" data-testid="text-blog-article-label">
             {post.readingTime}
           </div>
@@ -80,13 +104,21 @@ export default function BengalEpoxyBlogArticle() {
                 </Button>
               </a>
               <Button
+                asChild
                 variant="secondary"
                 className="h-11 rounded-full bg-white/8 px-6 text-white hover:bg-white/12"
-                onClick={() => setLocation("/catalogue")}
                 data-testid="button-blog-article-catalogue"
               >
-                View catalogue
-                <ArrowRight className="h-4 w-4" />
+                <a
+                  href="/catalogue"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLocation("/catalogue");
+                  }}
+                >
+                  View catalogue
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               </Button>
             </div>
           </div>
@@ -265,12 +297,20 @@ export default function BengalEpoxyBlogArticle() {
                 </Button>
               </a>
               <Button
+                asChild
                 variant="secondary"
                 className="h-11 rounded-full bg-white/8 px-6 text-white hover:bg-white/12"
-                onClick={() => setLocation("/blog")}
                 data-testid="button-blog-article-footer-more"
               >
-                More articles
+                <a
+                  href="/blog"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLocation("/blog");
+                  }}
+                >
+                  More articles
+                </a>
               </Button>
             </div>
           </div>
