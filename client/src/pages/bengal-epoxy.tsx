@@ -2962,13 +2962,16 @@ export default function BengalEpoxyLanding() {
 
                 <div className="mt-5 grid gap-4">
                   <div>
-                    <div
-                      className="text-sm font-semibold"
+                    <label
+                      htmlFor="calc-room-size"
+                      className="block text-sm font-semibold"
                       data-testid="label-room-size"
                     >
                       Enter Room Size (sq ft)
-                    </div>
+                    </label>
                     <Input
+                      id="calc-room-size"
+                      aria-label="Enter Room Size (sq ft)"
                       value={roomSize}
                       onChange={(e) => setRoomSize(e.target.value)}
                       inputMode="decimal"
@@ -2979,17 +2982,20 @@ export default function BengalEpoxyLanding() {
                   </div>
 
                   <div>
-                    <div
-                      className="text-sm font-semibold"
+                    <label
+                      htmlFor="calc-epoxy-type"
+                      className="block text-sm font-semibold"
                       data-testid="label-epoxy-type"
                     >
                       Select Epoxy Type
-                    </div>
+                    </label>
                     <Select
                       value={epoxyType}
                       onValueChange={(v) => setEpoxyType(v as EpoxyKey)}
                     >
                       <SelectTrigger
+                        id="calc-epoxy-type"
+                        aria-label="Select Epoxy Type"
                         className="mt-2 h-11 rounded-2xl"
                         data-testid="select-epoxy-type"
                       >
@@ -3119,6 +3125,9 @@ export default function BengalEpoxyLanding() {
                     </div>
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={includeGst}
+                      aria-label="Include 18% GST (Tax Invoicing)"
                       onClick={() => setIncludeGst(!includeGst)}
                       className={
                         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out " +

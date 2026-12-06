@@ -1,0 +1,22 @@
+# Bengal Epoxy
+
+> Bengal Epoxy provides seamless residential, commercial, and industrial epoxy flooring installations across Kolkata and West Bengal, featuring metallic swirls, 3D prints, flex, granular, solid monocolor, and heavy-duty industrial systems with 7-step diamond grinding surface preparation and written warranty.
+
+## Core Pages
+
+- [Home](https://bengalepoxy.com/): Overview of epoxy flooring systems, 7-step installation protocol, 3-tier service packages, interactive price estimator, customer reviews, and site visit booking.
+- [Epoxy Flooring Catalogue](https://bengalepoxy.com/catalogue): Full design catalogue showcasing metallic, 3D, terrazzo/granular, solid monocolor, and industrial resin finishes with room cost estimation.
+- [Epoxy Flooring Blog](https://bengalepoxy.com/blog): Articles, buyer guides, cost comparisons, and regional project insights for West Bengal homes and factories.
+- [XML Sitemap](https://bengalepoxy.com/sitemap.xml): Canonical index of public pages on Bengal Epoxy.
+
+## Flooring Guides & Case Studies
+
+- [Why Kolkata Homes Are Switching to Epoxy Flooring](https://bengalepoxy.com/blog/kolkata-homes-switching-to-epoxy): Comparison of seamless epoxy floors against traditional tiles and marble in humid climates.
+- [Industrial Epoxy for Haldia Factories](https://bengalepoxy.com/blog/industrial-epoxy-for-haldia-factories): Heavy-duty chemical-resistant and high-load industrial epoxy flooring systems for manufacturing plants.
+- [Metallic vs Solid Epoxy Flooring Guide](https://bengalepoxy.com/blog/metallic-vs-solid-epoxy-guide): Differences in aesthetics, maintenance, thickness, and pricing between metallic 3D and solid color systems.
+- [Before and After Epoxy Transformations](https://bengalepoxy.com/blog/before-and-after-epoxy-transformations): Real residential and commercial floor makeover examples across West Bengal.
+
+## Interactive Sections & Contact
+
+- [Interactive Floor Cost Calculator](https://bengalepoxy.com/#pricing): Estimate flooring cost per sq ft based on room size, epoxy system, floor condition, substrate, and 18% GST option.
+- [Request a Free Site Visit](https://bengalepoxy.com/#contact): Schedule an inspection and sample consultation anywhere in Kolkata and West Bengal.
