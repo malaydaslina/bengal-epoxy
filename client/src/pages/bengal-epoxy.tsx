@@ -66,6 +66,64 @@ const EpoxyLayers = lazy(() => import("@/components/EpoxyLayers"));
 const INTRO_STORAGE_KEY = "bengal-epoxy-intro-seen";
 const INTRO_WORDMARK = "BENGAL EPOXY • BENGAL EPOXY • BENGAL EPOXY • BENGAL EPOXY • ";
 
+declare global {
+  interface Window {
+    Trustpilot?: {
+      loadFromElement: (element: HTMLElement | null, forceReload?: boolean) => void;
+    };
+  }
+}
+
+function TrustpilotReviewCollector() {
+  const widgetRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = widgetRef.current;
+    if (!el) return;
+
+    if (window.Trustpilot?.loadFromElement) {
+      window.Trustpilot.loadFromElement(el, true);
+      return;
+    }
+
+    const script = document.querySelector<HTMLScriptElement>(
+      'script[src*="widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js"]',
+    );
+    if (!script) return;
+
+    const handleLoad = () => {
+      window.Trustpilot?.loadFromElement(el, true);
+    };
+    script.addEventListener("load", handleLoad);
+    return () => script.removeEventListener("load", handleLoad);
+  }, []);
+
+  return (
+    <div
+      className="be-reveal mt-8 rounded-3xl border border-border/60 bg-white/75 px-6 py-5 shadow-sm backdrop-blur"
+      data-testid="card-trustpilot-collector"
+    >
+      <div
+        ref={widgetRef}
+        className="trustpilot-widget"
+        data-locale="en-US"
+        data-template-id="56278e9abfbbba0bdcd568bc"
+        data-businessunit-id="6ab8b47fe1f8ebc9a0cb2215"
+        data-style-height="52px"
+        data-style-width="100%"
+      >
+        <a
+          href="https://www.trustpilot.com/review/bengalepoxy.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Trustpilot
+        </a>
+      </div>
+    </div>
+  );
+}
+
 const GlassmorphismButton = ({
   onClick,
   testid = "button-hero-calc",
@@ -2737,6 +2795,8 @@ export default function BengalEpoxyLanding() {
               </Card>
             ))}
           </div>
+
+          <TrustpilotReviewCollector />
         </section>
 
         {/* Tiered Written Guarantee Matrix */}
