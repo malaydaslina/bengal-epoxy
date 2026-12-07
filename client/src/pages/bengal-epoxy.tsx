@@ -935,17 +935,23 @@ const gallery = [
 const gallerySchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
+  "@id": "https://bengalepoxy.com/#gallery",
   name: "Bengal Epoxy gallery",
   description:
     "Gallery of custom, residential, industrial, and 3D epoxy flooring projects in Kolkata and West Bengal.",
+  creator: { "@id": "https://bengalepoxy.com/#organization" },
+  about: { "@id": "https://bengalepoxy.com/#brand" },
   itemListElement: gallery.map((item, index) => ({
     "@type": "ImageObject",
     position: index + 1,
     name: item.title,
     description: item.description,
-    contentUrl: item.image,
+    contentUrl: item.image.startsWith("http")
+      ? item.image
+      : `https://bengalepoxy.com${item.image.startsWith("/") ? "" : "/"}${item.image}`,
     caption: `${item.title} — ${item.location}`,
     keywords: item.keywords,
+    creator: { "@id": "https://bengalepoxy.com/#organization" },
     representativeOfPage: true,
   })),
 };
@@ -1626,79 +1632,14 @@ export default function BengalEpoxyLanding() {
   );
 
   const brandSchema = useMemo(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://bengalepoxy.com";
-    const logoUrl = origin ? `${origin}/bengal-epoxy-logo.png` : "/bengal-epoxy-logo.png";
-    const heroImageUrl = heroBgDesktop.startsWith("http")
-      ? heroBgDesktop
-      : `${origin}${heroBgDesktop.startsWith("/") ? "" : "/"}${heroBgDesktop}`;
-    const siteUrl = origin || "https://bengalepoxy.com/";
-
     return {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": ["HomeAndConstructionBusiness", "LocalBusiness"],
-          "@id": `${siteUrl}#organization`,
-          name: "Bengal Epoxy",
-          url: siteUrl,
-          telephone: "+91-97329-90333",
-          email: "hello@bengalepoxy.com",
-          priceRange: "₹₹",
-          logo: {
-            "@type": "ImageObject",
-            url: logoUrl,
-          },
-          image: [heroImageUrl, logoUrl],
-          description:
-            "Premier epoxy flooring contractor across Kolkata, Kharagpur, Medinipur, Jhargram, Bankura, and West Bengal—3mm seamless monocolor, 5mm metallic flow, 5mm marble-inspired, 3D optical (Standard & UV Vinyl), waterproofing, ESD anti-static, and 5mm–6mm industrial resin floors.",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Jhargram",
-            addressRegion: "West Bengal",
-            addressCountry: "IN",
-          },
-          geo: {
-            "@type": "GeoCoordinates",
-            latitude: 22.455,
-            longitude: 86.9974,
-          },
-          areaServed: [
-            { "@type": "City", name: "Kolkata" },
-            { "@type": "City", name: "Kharagpur" },
-            { "@type": "City", name: "Medinipur" },
-            { "@type": "City", name: "Jhargram" },
-            { "@type": "City", name: "Bankura" },
-            { "@type": "State", name: "West Bengal" },
-          ],
-          sameAs: [
-            "https://www.instagram.com/bengalepoxy.co/",
-            "https://www.facebook.com/BengalEpoxy",
-            "https://www.linkedin.com/in/bengal-epoxy/",
-          ],
-          hasOfferCatalog: {
-            "@type": "OfferCatalog",
-            name: "Bengal Epoxy Flooring Systems & Structural Services",
-            itemListElement: [
-              { "@type": "Offer", itemOffered: { "@type": "Service", name: "Metallic & Flawless Flow Epoxy Flooring" } },
-              { "@type": "Offer", itemOffered: { "@type": "Service", name: "Monocolor Seamless Epoxy Flooring" } },
-              { "@type": "Offer", itemOffered: { "@type": "Service", name: "3D & Marble-Inspired Designer Epoxy Flooring" } },
-              { "@type": "Offer", itemOffered: { "@type": "Service", name: "5mm–6mm Industrial Factory & Warehouse Epoxy" } },
-              { "@type": "Offer", itemOffered: { "@type": "Service", name: "Waterproofing, ESD Anti-Static & Concrete Polishing" } },
-            ],
-          },
-        },
-        {
-          "@type": "WebSite",
-          "@id": `${siteUrl}#website`,
-          url: siteUrl,
-          name: "Bengal Epoxy",
-          publisher: {
-            "@id": `${siteUrl}#organization`,
-          },
-        },
-        {
           "@type": "FAQPage",
-          "@id": `${siteUrl}#faq`,
+          "@id": "https://bengalepoxy.com/#faq",
+          mainEntityOfPage: "https://bengalepoxy.com/",
+          about: { "@id": "https://bengalepoxy.com/#brand" },
           mainEntity: faqItems.map((item) => ({
             "@type": "Question",
             name: item.en.q,
@@ -1722,6 +1663,15 @@ export default function BengalEpoxyLanding() {
       "@context": "https://schema.org",
       "@graph": [
         buildBreadcrumbSchema([{ name: "Home", path: "/" }]),
+        {
+          "@type": "WebPage",
+          "@id": "https://bengalepoxy.com/#webpage",
+          url: "https://bengalepoxy.com/",
+          name: "Bengal Epoxy — Official Website",
+          isPartOf: { "@id": "https://bengalepoxy.com/#website" },
+          about: { "@id": "https://bengalepoxy.com/#brand" },
+          mainEntity: { "@id": "https://bengalepoxy.com/#organization" },
+        },
         {
           "@type": "SiteNavigationElement",
           name: ["Epoxy Catalogue", "Floor Cost Calculator", "Epoxy Flooring Blog", "Book Free Site Visit"],

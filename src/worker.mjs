@@ -66,6 +66,15 @@ function getRouteMeta(pathname) {
         "@graph": [
           breadcrumb([{ name: "Home", path: "/" }]),
           {
+            "@type": "WebPage",
+            "@id": `${SITE_URL}/#webpage`,
+            url: `${SITE_URL}/`,
+            name: "Bengal Epoxy — Official Website",
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#brand` },
+            mainEntity: { "@id": `${SITE_URL}/#organization` },
+          },
+          {
             "@type": "SiteNavigationElement",
             name: ["Epoxy Catalogue", "Floor Cost Calculator", "Epoxy Flooring Blog", "Book Free Site Visit"],
             url: [
@@ -100,6 +109,8 @@ function getRouteMeta(pathname) {
             name: "Bengal Epoxy Architectural Surfaces & Systems Catalogue",
             url: `${SITE_URL}/catalogue`,
             isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#brand` },
+            publisher: { "@id": `${SITE_URL}/#organization` },
           },
         ],
       },
@@ -125,6 +136,8 @@ function getRouteMeta(pathname) {
             "@type": "Blog",
             name: "Bengal Epoxy Blog",
             url: `${SITE_URL}/blog`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#brand` },
             publisher: { "@id": `${SITE_URL}/#organization` },
           },
         ],
@@ -155,6 +168,9 @@ function getRouteMeta(pathname) {
               headline: post.title,
               description: post.description,
               mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
+              isPartOf: { "@id": `${SITE_URL}/#website` },
+              about: { "@id": `${SITE_URL}/#brand` },
+              author: { "@id": `${SITE_URL}/#organization` },
               publisher: { "@id": `${SITE_URL}/#organization` },
             },
           ],

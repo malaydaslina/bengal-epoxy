@@ -25,6 +25,8 @@ export default function BengalEpoxyBlogHome() {
           "@type": "Blog",
           name: "Bengal Epoxy Blog",
           url: "https://bengalepoxy.com/blog",
+          isPartOf: { "@id": "https://bengalepoxy.com/#website" },
+          about: { "@id": "https://bengalepoxy.com/#brand" },
           publisher: { "@id": "https://bengalepoxy.com/#organization" },
         },
       ],

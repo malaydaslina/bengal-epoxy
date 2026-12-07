@@ -130,6 +130,8 @@ export default function CatalogPage() {
           name: "Bengal Epoxy Architectural Surfaces & Systems Catalogue",
           url: "https://bengalepoxy.com/catalogue",
           isPartOf: { "@id": "https://bengalepoxy.com/#website" },
+          about: { "@id": "https://bengalepoxy.com/#brand" },
+          publisher: { "@id": "https://bengalepoxy.com/#organization" },
         },
       ],
     },

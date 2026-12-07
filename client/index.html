@@ -44,28 +44,112 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "WebSite",
-            "@id": "https://bengalepoxy.com/#website",
-            "url": "https://bengalepoxy.com/",
+            "@type": "Brand",
+            "@id": "https://bengalepoxy.com/#brand",
             "name": "Bengal Epoxy",
-            "alternateName": ["bengalepoxy.com", "Bengal Epoxy Kolkata"],
-            "publisher": { "@id": "https://bengalepoxy.com/#organization" }
+            "alternateName": ["bengalepoxy.com", "Bengal Epoxy Kolkata", "Bengal Epoxy Jhargram"],
+            "slogan": "বাংলার প্রিমিয়াম ফ্লোরিং — Seamless Metallic, Monocolor, 3D & Industrial Epoxy Flooring",
+            "description": "Independent architectural, residential, and industrial epoxy flooring brand serving homes, showrooms, and factories across Kolkata and West Bengal.",
+            "disambiguatingDescription": "Bengal Epoxy (bengalepoxy.com) is an independent epoxy flooring contractor and designer surface brand headquartered in Jhargram, West Bengal, India (+91-97329-90333), distinct from unrelated companies or resin suppliers using 'Bengal Epoxy' with additional prefixes or suffixes.",
+            "url": "https://bengalepoxy.com/",
+            "logo": { "@id": "https://bengalepoxy.com/#logo" },
+            "sameAs": [
+              "https://www.instagram.com/bengalepoxy.co/",
+              "https://www.facebook.com/BengalEpoxy",
+              "https://www.linkedin.com/in/bengal-epoxy/",
+              "https://www.trustpilot.com/review/bengalepoxy.com"
+            ]
           },
           {
             "@type": ["HomeAndConstructionBusiness", "LocalBusiness"],
             "@id": "https://bengalepoxy.com/#organization",
             "name": "Bengal Epoxy",
+            "legalName": "Bengal Epoxy",
+            "alternateName": ["bengalepoxy.com", "Bengal Epoxy Kolkata", "Bengal Epoxy Jhargram"],
+            "brand": { "@id": "https://bengalepoxy.com/#brand" },
+            "identifier": {
+              "@type": "PropertyValue",
+              "propertyID": "OfficialDomain",
+              "value": "bengalepoxy.com"
+            },
+            "disambiguatingDescription": "Bengal Epoxy (bengalepoxy.com) is an on-site epoxy flooring installation specialist based in Jhargram, West Bengal (+91-97329-90333, hello@bengalepoxy.com), unaffiliated with third-party brands adding prefixes or suffixes to 'Bengal Epoxy'.",
+            "description": "Premier epoxy flooring contractor across Kolkata, Kharagpur, Medinipur, Jhargram, Bankura, Haldia, and West Bengal—3mm seamless monocolor, 5mm metallic flow, marble-inspired, 3D optical (Standard & UV Vinyl), waterproofing, ESD anti-static, and 5mm–6mm heavy industrial resin floors.",
             "url": "https://bengalepoxy.com/",
-            "logo": "https://bengalepoxy.com/bengal-epoxy-logo.png",
-            "image": "https://bengalepoxy.com/bengal-epoxy-logo.png",
             "telephone": "+91-97329-90333",
             "email": "hello@bengalepoxy.com",
+            "priceRange": "₹₹",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "https://bengalepoxy.com/#logo",
+              "url": "https://bengalepoxy.com/bengal-epoxy-logo.png",
+              "contentUrl": "https://bengalepoxy.com/bengal-epoxy-logo.png",
+              "caption": "Bengal Epoxy Official Logo"
+            },
+            "image": ["https://bengalepoxy.com/bengal-epoxy-logo.png"],
             "address": {
               "@type": "PostalAddress",
               "addressLocality": "Jhargram",
               "addressRegion": "West Bengal",
               "addressCountry": "IN"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 22.455,
+              "longitude": 86.9974
+            },
+            "areaServed": [
+              { "@type": "City", name: "Kolkata" },
+              { "@type": "City", name: "Kharagpur" },
+              { "@type": "City", name: "Medinipur" },
+              { "@type": "City", name: "Jhargram" },
+              { "@type": "City", name: "Bankura" },
+              { "@type": "City", name: "Haldia" },
+              { "@type": "State", name: "West Bengal" }
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+91-97329-90333",
+              "email": "hello@bengalepoxy.com",
+              "contactType": "customer service",
+              "areaServed": "IN-WB",
+              "availableLanguage": ["en", "bn", "hi"]
+            },
+            "knowsAbout": [
+              "Metallic Epoxy Flooring",
+              "Seamless Monocolor Epoxy Flooring",
+              "3D Optical Epoxy Flooring",
+              "Industrial Epoxy Floor Coating",
+              "ESD Anti-Static Epoxy Flooring",
+              "Terrace and Basement Waterproofing",
+              "Diamond Grinding Concrete Surface Preparation"
+            ],
+            "sameAs": [
+              "https://www.instagram.com/bengalepoxy.co/",
+              "https://www.facebook.com/BengalEpoxy",
+              "https://www.linkedin.com/in/bengal-epoxy/",
+              "https://www.trustpilot.com/review/bengalepoxy.com"
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Bengal Epoxy Flooring Systems & Structural Services",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Metallic & Flawless Flow Epoxy Flooring" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Monocolor Seamless Epoxy Flooring" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "3D & Marble-Inspired Designer Epoxy Flooring" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "5mm–6mm Industrial Factory & Warehouse Epoxy" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Waterproofing, ESD Anti-Static & Concrete Polishing" } }
+              ]
             }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://bengalepoxy.com/#website",
+            "url": "https://bengalepoxy.com/",
+            "name": "Bengal Epoxy",
+            "alternateName": ["bengalepoxy.com", "Bengal Epoxy Official Website"],
+            "inLanguage": "en-IN",
+            "about": { "@id": "https://bengalepoxy.com/#brand" },
+            "publisher": { "@id": "https://bengalepoxy.com/#organization" }
           }
         ]
       }
