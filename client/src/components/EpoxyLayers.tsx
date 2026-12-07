@@ -40,13 +40,13 @@ const LAYER_SPECS: LayerSpec[] = [
     id: "screed",
     number: "04",
     name: "Screed",
-    tagline: "Self-levelling compound — eliminates dips",
+    tagline: "Self-levelling — eliminates dips",
     benefits: ["Laser-flat slab leveling", "High compressive strength"],
     image: screedImg,
     thumbBg: "bg-stone-700",
     side: "left",
     stackedZ: 14,
-    expandedZ: 64,
+    expandedZ: 76,
   },
   {
     id: "base",
@@ -58,7 +58,7 @@ const LAYER_SPECS: LayerSpec[] = [
     thumbBg: "bg-zinc-900",
     side: "right",
     stackedZ: 28,
-    expandedZ: 128,
+    expandedZ: 152,
   },
   {
     id: "design",
@@ -70,7 +70,7 @@ const LAYER_SPECS: LayerSpec[] = [
     thumbBg: "bg-slate-800",
     side: "left",
     stackedZ: 42,
-    expandedZ: 192,
+    expandedZ: 228,
   },
   {
     id: "top",
@@ -82,7 +82,7 @@ const LAYER_SPECS: LayerSpec[] = [
     thumbBg: "bg-slate-50",
     side: "right",
     stackedZ: 56,
-    expandedZ: 256,
+    expandedZ: 304,
   },
 ];
 
@@ -94,6 +94,7 @@ const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const PERSPECTIVE_PX = 2000;
+const DESKTOP_ISO_OFFSET_Y = 96;
 
 /**
  * Projects a 3D isometric Z offset onto screen Y pixels relative to the isoGroup origin,
@@ -212,7 +213,7 @@ export default function EpoxyLayers() {
       />
 
       <div ref={containerRef} className="h-[340vh] md:h-[380vh]">
-        <div className="sticky top-0 h-screen min-h-[640px] w-full overflow-hidden flex flex-col justify-between bg-[radial-gradient(ellipse_75%_65%_at_50%_52%,hsl(var(--muted)/0.55)_0%,hsl(var(--background))_100%)] px-4 pt-20 pb-5 sm:pt-24 sm:pb-7">
+        <div className="sticky top-0 h-screen min-h-[640px] w-full overflow-hidden flex flex-col justify-between bg-[radial-gradient(ellipse_75%_65%_at_50%_52%,hsl(var(--muted)/0.55)_0%,hsl(var(--background))_100%)] px-4 pt-20 pb-20 sm:pt-24 md:pb-6">
           {/* Subtle architectural dot texture */}
           <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(0,0,0,0.055)_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none opacity-45" />
 
@@ -238,29 +239,29 @@ export default function EpoxyLayers() {
             {/* Giant architectural watermark behind 3D stack */}
             <div
               aria-hidden="true"
-              className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center text-center z-0 leading-[0.88]"
+              className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center text-center z-0 leading-[0.88] -translate-y-4 md:translate-y-0"
             >
               <span
                 className="font-display font-bold tracking-tight bg-gradient-to-b from-[#9bb8bf]/80 via-[#b4cdcf]/65 to-[#cde0de]/45 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(24,48,54,0.06)]"
-                style={{ fontSize: "clamp(58px, 8.5vw, 122px)" }}
+                style={{ fontSize: "clamp(64px, 8.5vw, 122px)" }}
               >
                 5
               </span>
               <span
                 className="font-display font-bold uppercase tracking-[0.09em] bg-gradient-to-b from-[#8da8b3]/70 via-[#aac3c8]/55 to-[#c8dbd9]/38 bg-clip-text text-transparent -mt-1"
-                style={{ fontSize: "clamp(46px, 8.8vw, 126px)" }}
+                style={{ fontSize: "clamp(52px, 8.8vw, 126px)" }}
               >
                 LAYER
               </span>
               <span
                 className="font-display font-bold uppercase tracking-[0.06em] whitespace-nowrap bg-gradient-to-b from-[#7f97a3]/75 via-[#9ab0ba]/55 to-[#bccdd4]/40 bg-clip-text text-transparent mt-1"
-                style={{ fontSize: "clamp(25px, 6vw, 84px)" }}
+                style={{ fontSize: "clamp(30px, 6vw, 84px)" }}
               >
                 ONE PERFECT
               </span>
               <span
                 className="font-display font-bold uppercase tracking-[0.09em] bg-gradient-to-b from-[#8da8b5]/68 via-[#abc2cc]/50 to-[#cbdce0]/32 bg-clip-text text-transparent mt-1"
-                style={{ fontSize: "clamp(42px, 7.8vw, 110px)" }}
+                style={{ fontSize: "clamp(48px, 7.8vw, 110px)" }}
               >
                 FLOOR
               </span>
@@ -281,7 +282,7 @@ export default function EpoxyLayers() {
               />
 
               {/* Centered isometric anchor positioned at lower-middle so layers expand upward cleanly */}
-              <div className="relative w-[280px] h-[280px] md:w-[380px] md:h-[380px] translate-y-[58px] md:translate-y-[88px] scale-[0.76] sm:scale-[0.86] md:scale-100">
+              <div className="relative w-[280px] h-[280px] md:w-[380px] md:h-[380px] translate-y-[26px] md:translate-y-[96px] scale-[0.74] sm:scale-[0.84] md:scale-100">
                 {/* Fixed concrete foundation slab */}
                 <div
                   className="absolute inset-0 pointer-events-none"
@@ -402,7 +403,7 @@ export default function EpoxyLayers() {
                       key={layer.id}
                       className="absolute left-0 right-0 top-1/2"
                       style={{
-                        transform: `translateY(${88 + screenY}px) translateY(-50%)`,
+                        transform: `translateY(${DESKTOP_ISO_OFFSET_Y + screenY}px) translateY(-50%)`,
                       }}
                     >
                       {/* Pointer dot on slab + crisp horizontal leader line */}
@@ -445,19 +446,19 @@ export default function EpoxyLayers() {
                         aria-label={`${layer.name}: ${layer.tagline}. ${layer.benefits.join(". ")}`}
                         aria-pressed={isFocused}
                         className={cn(
-                          "pointer-events-auto absolute top-1/2 -translate-y-1/2 text-left rounded-2xl border backdrop-blur-md px-3 lg:px-3.5 py-2.5 transition-all duration-300 cursor-pointer w-[212px] lg:w-[272px] xl:w-[292px]",
+                          "pointer-events-auto absolute top-1/2 -translate-y-1/2 text-left rounded-2xl border backdrop-blur-md px-3 lg:px-3.5 py-2 transition-all duration-300 cursor-pointer w-[212px] lg:w-[272px] xl:w-[292px]",
                           isRight
                             ? "left-[calc(50%+104px)] lg:left-[calc(50%+156px)]"
                             : "right-[calc(50%+104px)] lg:right-[calc(50%+156px)]",
                           isFocused
-                            ? "bg-white/95 border-orange-400/70 shadow-[0_14px_34px_rgba(234,88,12,0.14)] scale-[1.03]"
+                            ? "bg-white/95 border-orange-400/70 shadow-[0_14px_34px_rgba(234,88,12,0.14)] scale-[1.02]"
                             : "bg-white/85 border-border/60 shadow-[0_8px_24px_rgba(0,0,0,0.05)] hover:bg-white/95 hover:border-border",
                         )}
                       >
                         <div className="flex items-start gap-2.5">
                           <div
                             className={cn(
-                              "w-9 h-9 lg:w-10 lg:h-10 rounded-xl shrink-0 border border-black/10 overflow-hidden flex items-center justify-center p-0.5 mt-0.5",
+                              "w-8 h-8 lg:w-9 lg:h-9 rounded-xl shrink-0 border border-black/10 overflow-hidden flex items-center justify-center p-0.5 mt-0.5",
                               layer.thumbBg,
                             )}
                           >
@@ -483,12 +484,12 @@ export default function EpoxyLayers() {
                                 {layer.number}
                               </span>
                             </div>
-                            <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                            <p className="text-[11px] text-muted-foreground leading-tight mt-0.5 truncate">
                               {layer.tagline}
                             </p>
 
                             {/* Layer benefits list */}
-                            <ul className="mt-1.5 space-y-0.5 border-t border-border/45 pt-1.5">
+                            <ul className="mt-1 space-y-0.5 border-t border-border/45 pt-1">
                               {layer.benefits.map((benefit) => (
                                 <li
                                   key={benefit}
