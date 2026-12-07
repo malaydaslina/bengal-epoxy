@@ -1653,14 +1653,14 @@ export default function BengalEpoxyLanding() {
             "Premier epoxy flooring contractor across Kolkata, Kharagpur, Medinipur, Jhargram, Bankura, and West Bengal—3mm seamless monocolor, 5mm metallic flow, 5mm marble-inspired, 3D optical (Standard & UV Vinyl), waterproofing, ESD anti-static, and 5mm–6mm industrial resin floors.",
           address: {
             "@type": "PostalAddress",
-            addressLocality: "Kolkata",
+            addressLocality: "Jhargram",
             addressRegion: "West Bengal",
             addressCountry: "IN",
           },
           geo: {
             "@type": "GeoCoordinates",
-            latitude: 22.5726,
-            longitude: 88.3639,
+            latitude: 22.455,
+            longitude: 86.9974,
           },
           areaServed: [
             { "@type": "City", name: "Kolkata" },
@@ -3605,12 +3605,14 @@ export default function BengalEpoxyLanding() {
                       className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
                       data-testid="text-contact-area-label"
                     >
-                      Service area
+                      Studio &amp; Service Areas
                     </div>
                     <div
                       className="text-sm font-semibold text-foreground"
                       data-testid="text-contact-area"
-                    >Kolkata • Kharagpur • Medinipur • Jhargram • Bankura</div>
+                    >
+                      Office: Jhargram, West Bengal • Serving Kolkata, Kharagpur, Medinipur, Jhargram &amp; Bankura
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3981,7 +3983,7 @@ export default function BengalEpoxyLanding() {
                     </a>
                     <div className="inline-flex items-start gap-2 text-white/55" data-testid="text-footer-location">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" />
-                      Kolkata • Kharagpur • Medinipur • Jhargram • Bankura
+                      Studio: Jhargram • Serving Kolkata, Kharagpur, Medinipur, Jhargram &amp; Bankura
                     </div>
                   </div>
                 </div>

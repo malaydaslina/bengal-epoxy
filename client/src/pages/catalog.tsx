@@ -1625,7 +1625,7 @@ export default function CatalogPage() {
                 Book Free Site Visit on WhatsApp
               </a>
               <p className="pt-1 text-[11px] text-white/55">
-                Kolkata • Kharagpur • Medinipur • Jhargram • Bankura
+                Studio: Jhargram, WB • Serving Kolkata • Kharagpur • Medinipur • Jhargram • Bankura
               </p>
             </div>
           </div>

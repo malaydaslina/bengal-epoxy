@@ -5,12 +5,12 @@ import { Home } from "lucide-react";
 import { useLocation } from "wouter";
 
 import logoImg from "@assets/Screenshot_2026-04-05_174356_1775577488474.webp";
-import coverTextureImg from "@/assets/book/cover-texture.png";
-import metallicFloorImg from "@/assets/book/metallic-floor.png";
-import threeDFloorImg from "@/assets/book/3d-floor.png";
-import flakeFloorImg from "@/assets/book/flake-floor.png";
-import industrialFloorImg from "@/assets/book/industrial-floor.png";
-import riverTableImg from "@/assets/book/river-table.png";
+import coverTextureImg from "@/assets/book/cover-texture.webp";
+import metallicFloorImg from "@/assets/book/metallic-floor.webp";
+import threeDFloorImg from "@/assets/book/3d-floor.webp";
+import flakeFloorImg from "@/assets/book/flake-floor.webp";
+import industrialFloorImg from "@/assets/book/industrial-floor.webp";
+import riverTableImg from "@/assets/book/river-table.webp";
 import { BengalEpoxyWatermark } from "./BengalEpoxyWatermark";
 import "@/pages/catalog-book.css";
 
@@ -90,6 +90,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
   const scrollEndRef = useRef<number>(1400);
   const isOpenedRef = useRef(false);
   const isModalOpenRef = useRef(isModalOpen);
+  const auroraHiddenRef = useRef(false);
 
   const [isOpened, setIsOpened] = useState(false);
   const [currentSheet, setCurrentSheet] = useState(1);
@@ -118,11 +119,14 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
     isModalOpenRef.current = isModalOpen;
   }, [isModalOpen]);
 
-  // Aurora & Glitter Canvas Loop
+  // Aurora & Glitter Canvas Loop (lightweight & automatically paused when scrolled away)
   useEffect(() => {
     const auroraCanvas = auroraCanvasRef.current;
     const glitterCanvas = glitterCanvasRef.current;
     if (!auroraCanvas || !glitterCanvas) return;
+
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
 
     const auroraCtx = auroraCanvas.getContext("2d");
     const glitterCtx = glitterCanvas.getContext("2d");
@@ -130,14 +134,19 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
+    let isMobile = width < 768;
     let rafId = 0;
     let time = 0;
+    let lastFrameTime = 0;
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      auroraCanvas.width = width;
-      auroraCanvas.height = height;
+      isMobile = width < 768;
+      // Render background aurora at 0.5x on mobile for fast GPU fill
+      const scale = isMobile ? 0.5 : 1;
+      auroraCanvas.width = Math.max(1, Math.round(width * scale));
+      auroraCanvas.height = Math.max(1, Math.round(height * scale));
       glitterCanvas.width = width;
       glitterCanvas.height = height;
     };
@@ -203,26 +212,37 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
       }
     }
 
-    const glitters = Array.from({ length: 180 }, () => new Glitter());
+    const glitterCount = isMobile ? 48 : 110;
+    const glitters = Array.from({ length: glitterCount }, () => new Glitter());
 
-    const renderLoop = () => {
-      auroraCtx.clearRect(0, 0, width, height);
+    const renderLoop = (now: number) => {
+      rafId = requestAnimationFrame(renderLoop);
+      if (auroraHiddenRef.current || document.hidden) return;
+      // Cap mobile canvas at ~30fps to leave main thread snappy for scroll/touch
+      if (isMobile && now - lastFrameTime < 32) return;
+      lastFrameTime = now;
+
+      const aw = auroraCanvas.width;
+      const ah = auroraCanvas.height;
+      const scale = aw / Math.max(1, width);
+
+      auroraCtx.clearRect(0, 0, aw, ah);
       time += 0.005;
 
       auroraBands.forEach((band, index) => {
         auroraCtx.beginPath();
-        auroraCtx.lineWidth = band.width;
+        auroraCtx.lineWidth = band.width * scale;
         auroraCtx.strokeStyle = band.color;
 
-        const startX = width / 2 + Math.sin(time * band.freq + band.offset) * 300;
-        auroraCtx.moveTo(startX, -200);
+        const startX = (width / 2 + Math.sin(time * band.freq + band.offset) * 300) * scale;
+        auroraCtx.moveTo(startX, -200 * scale);
 
-        const cp1x = startX + Math.sin(time + index) * band.amp * 2;
-        const cp1y = height * 0.4;
-        const cp2x = startX - Math.sin(time - index) * band.amp * 2;
-        const cp2y = height * 0.8;
-        const endX = startX + Math.cos(time + index) * 150;
-        const endY = height + 200;
+        const cp1x = startX + Math.sin(time + index) * band.amp * 2 * scale;
+        const cp1y = ah * 0.4;
+        const cp2x = startX - Math.sin(time - index) * band.amp * 2 * scale;
+        const cp2y = ah * 0.8;
+        const endX = startX + Math.cos(time + index) * 150 * scale;
+        const endY = ah + 200 * scale;
 
         auroraCtx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
         auroraCtx.stroke();
@@ -233,10 +253,8 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         g.update();
         g.draw(glitterCtx);
       });
-
-      rafId = requestAnimationFrame(renderLoop);
     };
-    renderLoop();
+    rafId = requestAnimationFrame(renderLoop);
 
     return () => {
       window.removeEventListener("resize", resize);
@@ -258,7 +276,9 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         rotationZ: 5,
         y: 0,
       });
-      gsap.set(scrollRigRef.current, { y: () => window.innerHeight * 0.22 });
+      gsap.set(scrollRigRef.current, {
+        y: () => (window.innerWidth < 640 ? window.innerHeight * 0.13 : window.innerHeight * 0.22),
+      });
       gsap.set(bookScalerRef.current, { scale: () => getClosedScale() });
       gsap.set(bookOpenShiftRef.current, { x: -(PAGE_W / 2) });
       gsap.set(sheet0Ref.current, { rotationY: 0, zIndex: 10 });
@@ -302,6 +322,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
               floatAnim.play();
               shadowAnim.play();
             }
+            auroraHiddenRef.current = self.progress >= 0.48;
 
             const openedNow = self.progress >= 0.94;
             if (openedNow !== isOpenedRef.current) {
@@ -413,6 +434,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
       const clamped = Math.max(1, Math.min(TOTAL_SHEETS, target));
       if (clamped === currentSheetRef.current) return;
 
+      busyRef.current = true;
       const step = clamped > currentSheetRef.current ? 1 : -1;
       let cursor = currentSheetRef.current;
       const tick = () => {
@@ -424,7 +446,10 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         if (cursor !== clamped) {
           window.setTimeout(tick, 120);
         } else {
-          window.setTimeout(() => setTurningSheet(null), TURN_DURATION_MS);
+          window.setTimeout(() => {
+            setTurningSheet(null);
+            busyRef.current = false;
+          }, TURN_DURATION_MS);
         }
       };
       tick();
@@ -492,8 +517,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         <canvas
           ref={auroraCanvasRef}
           id="aurora-canvas"
-          className="aurora-mask pointer-events-none absolute inset-0 z-0 opacity-80"
-          style={{ filter: "blur(40px)" }}
+          className="aurora-mask pointer-events-none absolute inset-0 z-0 opacity-80 blur-2xl sm:blur-[40px]"
         />
         <canvas
           ref={glitterCanvasRef}
@@ -504,21 +528,21 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         {/* Blended Monumental Brand Watermark Behind/Below the Book */}
         <div
           ref={heroWatermarkRef}
-          className="pointer-events-none absolute inset-x-0 bottom-[6%] z-[12] sm:bottom-[10%]"
+          className="pointer-events-none absolute inset-x-0 top-[63%] z-[12] -translate-y-1/2 sm:bottom-[10%] sm:top-auto sm:translate-y-0"
         >
           <BengalEpoxyWatermark variant="hero" />
         </div>
 
         {/* Hero Top Bar */}
-        <header className="pointer-events-auto absolute top-0 z-30 flex w-full items-center justify-between px-5 py-5 lg:px-12">
+        <header className="pointer-events-auto absolute top-0 z-30 flex w-full items-center justify-between px-3.5 py-3.5 sm:px-5 sm:py-5 lg:px-12">
           <button
             type="button"
             onClick={() => setLocation("/")}
             aria-label="Bengal Epoxy — Go to Home"
-            className="group inline-flex items-center gap-2.5 rounded-full border border-[#d4af37]/30 bg-white/5 py-1.5 pl-1.5 pr-4 text-left backdrop-blur transition-all duration-300 hover:border-[#d4af37]/70 hover:bg-[#d4af37]/15"
+            className="group inline-flex h-9 w-[156px] items-center justify-center gap-1.5 rounded-full border border-[#d4af37]/30 bg-white/5 px-2.5 text-left backdrop-blur transition-all duration-300 hover:border-[#d4af37]/70 hover:bg-[#d4af37]/15 sm:h-auto sm:w-auto sm:justify-start sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4"
             data-testid="button-catalog-home"
           >
-            <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b2320] shadow-inner">
+            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#d4af37]/40 bg-[#0b2320] shadow-inner sm:h-9 sm:w-9">
               <img
                 src={logoImg}
                 alt="Bengal Epoxy Logo"
@@ -529,7 +553,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                 }`}
               />
               <Home
-                className={`h-4 w-4 text-[#d4af37] transition-all duration-500 ${
+                className={`h-3.5 w-3.5 text-[#d4af37] transition-all duration-500 sm:h-4 sm:w-4 ${
                   showHomeBadge
                     ? "scale-100 rotate-0 opacity-100 group-hover:scale-110 group-hover:opacity-100"
                     : "scale-75 rotate-[15deg] opacity-0 group-hover:scale-110 group-hover:rotate-0 group-hover:opacity-100"
@@ -537,10 +561,10 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
               />
             </span>
             <span className="flex flex-col leading-none">
-              <span className="text-xs font-medium uppercase tracking-[0.2em] text-white">
+              <span className="whitespace-nowrap text-[9.5px] font-medium uppercase tracking-[0.11em] text-white sm:text-xs sm:tracking-[0.2em]">
                 Bengal Epoxy
               </span>
-              <span className="mt-1 text-[9px] uppercase tracking-[0.22em] text-[#d4af37]/85 transition-opacity">
+              <span className="mt-0.5 whitespace-nowrap text-[7.5px] uppercase tracking-[0.14em] text-[#d4af37]/85 transition-opacity sm:mt-1 sm:text-[9px] sm:tracking-[0.22em]">
                 {showHomeBadge ? "Return Home" : "Architectural"}
               </span>
             </span>
@@ -550,7 +574,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
             href="https://wa.me/919732990333?text=Hi%20Bengal%20Epoxy%2C%20I%20would%20like%20to%20book%20a%20free%20site%20visit%20from%20the%20catalogue."
             target="_blank"
             rel="noreferrer"
-            className="rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-5 py-2 text-xs font-medium uppercase tracking-[0.15em] text-[#d4af37] transition-colors duration-300 hover:bg-[#d4af37] hover:text-black"
+            className="inline-flex h-9 w-[156px] items-center justify-center rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-[#d4af37] transition-colors duration-300 hover:bg-[#d4af37] hover:text-black sm:h-auto sm:w-auto sm:px-5 sm:py-2 sm:text-xs sm:tracking-[0.15em]"
           >
             Contact Us
           </a>
@@ -560,7 +584,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
         <div
           ref={heroTextRef}
           id="hero-text"
-          className="pointer-events-none absolute top-[11%] z-20 flex w-full flex-col items-center px-4 text-center"
+          className="pointer-events-none absolute top-[15.5%] z-20 flex w-full flex-col items-center px-4 text-center sm:top-[11%]"
         >
           <p className="mb-3 text-[11px] uppercase tracking-[0.28em] text-[#d4af37]">
             Architectural Surfaces
@@ -610,8 +634,8 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                   {/* Sheet 0 : Cover / Studio Letter */}
                   <section
                     ref={sheet0Ref}
-                    className={`sheet ${!isOpened ? "is-scrubbing" : ""}`}
-                    style={{ zIndex: 10 }}
+                    className={`sheet ${!isOpened ? "is-scrubbing" : "flipped"}`}
+                    style={{ zIndex: isOpened ? 1 : 10 }}
                   >
                     <div
                       className="face front cover-face"
@@ -630,7 +654,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           <div className="cover-rule" />
                           <p className="cover-sub">Product Catalogue</p>
                           <p className="cover-tag">Molten craft for modern floors &amp; furniture</p>
-                          <p className="cover-foot">Vol. I · MMXXVI · Kolkata — Dhaka</p>
+                          <p className="cover-foot">Vol. I · MMXXVI · Jhargram, West Bengal</p>
                         </div>
                         <p className="cover-hint">scroll or click to open</p>
                       </div>
@@ -646,9 +670,9 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                         </h2>
                         <p className="drop">
                           Every floor we pour begins as two quiet liquids — resin and hardener — and
-                          ends as a single seamless sheet of stone-bright colour. Bengal Epoxy is a
-                          resin-craft studio: we mix, tint and hand-pour floors, counters and river
-                          tables across Bengal and beyond.
+                          ends as a single seamless sheet of stone-bright colour. Headquartered in
+                          Jhargram, Bengal Epoxy installs floors, counters and river tables across
+                          Kolkata, Kharagpur, Medinipur, Jhargram and Bankura.
                         </p>
                         <p>
                           Our palettes borrow from home — the teal of the Hooghly at dusk, jade from
@@ -721,6 +745,10 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           <img
                             src={metallicFloorImg}
                             alt="Metallic marble epoxy floor in a showroom"
+                            width={640}
+                            height={427}
+                            loading="lazy"
+                            decoding="async"
                           />
                           <figcaption>Pearl &amp; graphite pour, boutique showroom</figcaption>
                         </figure>
@@ -736,7 +764,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Thickness</dt>
-                            <dd>2–3 mm</dd>
+                            <dd>5.0 mm</dd>
                           </div>
                           <div>
                             <dt>Pot life</dt>
@@ -748,7 +776,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Indicative</dt>
-                            <dd>৳ / ₹ 220–320 per sq ft installed</dd>
+                            <dd>₹ 255–280 per sq ft installed</dd>
                           </div>
                         </dl>
                         <ul className="tags">
@@ -773,7 +801,14 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                         <figure className="photo tilt-r">
                           <span className="tape t1" />
                           <span className="tape t2" />
-                          <img src={threeDFloorImg} alt="3D epoxy floor with koi pond motif" />
+                          <img
+                            src={threeDFloorImg}
+                            alt="3D epoxy floor with koi pond motif"
+                            width={640}
+                            height={427}
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <figcaption>Koi lagoon sealed under crystal resin</figcaption>
                         </figure>
                         <p>
@@ -788,7 +823,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Thickness</dt>
-                            <dd>3–5 mm over artwork</dd>
+                            <dd>3.0 mm / 5.0 mm (Standard &amp; UV Vinyl)</dd>
                           </div>
                           <div>
                             <dt>Design</dt>
@@ -800,7 +835,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Indicative</dt>
-                            <dd>৳ / ₹ 350–550 per sq ft installed</dd>
+                            <dd>₹ 215–375 per sq ft installed</dd>
                           </div>
                         </dl>
                         <ul className="tags">
@@ -819,7 +854,14 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                         <figure className="photo tilt-l">
                           <span className="tape t1" />
                           <span className="tape t2" />
-                          <img src={flakeFloorImg} alt="Decorative flake epoxy garage floor" />
+                          <img
+                            src={flakeFloorImg}
+                            alt="Decorative flake epoxy garage floor"
+                            width={640}
+                            height={427}
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <figcaption>Full-broadcast flake, residential garage</figcaption>
                         </figure>
                         <p>
@@ -834,7 +876,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Thickness</dt>
-                            <dd>2–4 mm</dd>
+                            <dd>3.0 mm</dd>
                           </div>
                           <div>
                             <dt>Slip rating</dt>
@@ -846,7 +888,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Indicative</dt>
-                            <dd>৳ / ₹ 160–240 per sq ft installed</dd>
+                            <dd>₹ 140–165 per sq ft installed</dd>
                           </div>
                         </dl>
                         <ul className="tags">
@@ -878,18 +920,22 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           <img
                             src={industrialFloorImg}
                             alt="Self-levelling epoxy floor in a warehouse"
+                            width={640}
+                            height={427}
+                            loading="lazy"
+                            decoding="async"
                           />
                           <figcaption>Safety-green SL system with aisle marking</figcaption>
                         </figure>
                         <p>
-                          High-build self-levelling epoxy for RMG floors, pharma plants and
+                          High-build self-levelling epoxy for factories, pharma plants and
                           warehouses. Forklift-rated, dust-proof and resistant to oils, acids and
                           alkalis — with ESD and line-marking options.
                         </p>
                         <dl className="specs">
                           <div>
                             <dt>Build-up</dt>
-                            <dd>Primer + SL 2–3 mm + topcoat</dd>
+                            <dd>Primer + SL 5.0–6.0 mm + topcoat</dd>
                           </div>
                           <div>
                             <dt>Compressive</dt>
@@ -905,7 +951,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Indicative</dt>
-                            <dd>৳ / ₹ 140–220 per sq ft installed</dd>
+                            <dd>₹ 165–185 per sq ft installed</dd>
                           </div>
                         </dl>
                         <ul className="tags">
@@ -928,7 +974,14 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                         <figure className="photo tilt-l">
                           <span className="tape t1" />
                           <span className="tape t2" />
-                          <img src={riverTableImg} alt="Walnut river table with sapphire epoxy" />
+                          <img
+                            src={riverTableImg}
+                            alt="Walnut river table with sapphire epoxy"
+                            width={640}
+                            height={427}
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <figcaption>Walnut &amp; sapphire deep-pour river table</figcaption>
                         </figure>
                         <p>
@@ -955,7 +1008,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                           </div>
                           <div>
                             <dt>Indicative</dt>
-                            <dd>Tables from ৳ / ₹ 45,000</dd>
+                            <dd>Tables from ₹ 45,000</dd>
                           </div>
                         </dl>
                         <ul className="tags">
@@ -1094,25 +1147,25 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
                         </h2>
                         <div className="contact">
                           <div>
-                            <b>Studio Kolkata</b>
+                            <b>Studio Jhargram</b>
                             <p>
-                              7 Ganga Kutir Lane, Ballygunge
+                              Only Physical Office
                               <br />
-                              Kolkata 700 019
+                              Jhargram, West Bengal 721507
                             </p>
                             <p>+91 97329 90333</p>
                           </div>
                           <div>
-                            <b>Studio Dhaka</b>
+                            <b>On-Site Service Regions</b>
                             <p>
-                              House 12, Road 5, Banani
+                              Kolkata · Kharagpur · Medinipur
                               <br />
-                              Dhaka 1213
+                              Jhargram · Bankura
                             </p>
-                            <p>+880 1712 345 678</p>
+                            <p>Free slab survey across West Bengal</p>
                           </div>
                         </div>
-                        <p className="contact-line">hello@bengalepoxy.com · @bengal.epoxy</p>
+                        <p className="contact-line">hello@bengalepoxy.com · @bengalepoxy.co</p>
                         <p className="contact-line">
                           Open Mon–Sat, 10:00–19:00 · visits by appointment
                         </p>
@@ -1211,7 +1264,7 @@ export function BookHeroSection({ isModalOpen }: BookHeroSectionProps) {
               Next ›
             </button>
           </nav>
-          <p className="hint whitespace-nowrap">
+          <p className="hint px-4 text-center">
             click a page edge to turn · ← → keys work · scroll down to explore systems
           </p>
         </div>

@@ -8,7 +8,7 @@ import customRustGoldImg from "@assets/coustomize_high_gloss_rust_with_gold_epox
 import sandtoneEntranceImg from "@assets/sandtone_home_entarance_epoxy_floor_1778089042331.webp";
 import warehouseEpoxyImg from "@assets/industrial_epoxy_flooring_kolkata_1778089065897.webp";
 import lineartEpoxyImg from "@assets/lineart_epoxy_floor_1778003057349.webp";
-import riverTableImg from "@/assets/book/river-table.png";
+import riverTableImg from "@/assets/book/river-table.webp";
 import beforeRoomImg from "@/assets/book/before-room.jpg";
 import concreteBeforeImg from "@assets/concret_1773334642895.webp";
 import epoxyAfterImg from "@assets/after_1778003343959.webp";
