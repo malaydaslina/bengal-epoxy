@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 import topImg from "@assets/top_l_1783187570414.png";
 import designImg from "@assets/design_l_1773334642896.webp";
 import baseImg from "@assets/base_l_1773334642896.webp";
@@ -7,35 +7,118 @@ import primerImg from "@assets/primer_l_1773334642897.webp";
 import concreteImg from "@assets/concret_1773334642895.webp";
 import { cn } from "@/lib/utils";
 
-const LAYERS = ['primer','screed','base','design','top'];
-const NAMES  = {top:'Top Coat',design:'Design Layer',base:'Base Coat',screed:'Screed',primer:'Primer'};
-const THICK  = {primer:18,screed:18,base:18,design:18,top:18};
-const IMAGES = {top: topImg, design: designImg, base: baseImg, screed: screedImg, primer: primerImg};
+type LayerId = "primer" | "screed" | "base" | "design" | "top";
 
-function buildStacked() {
-  let z=0;const p: any={};
-  LAYERS.forEach(l=>{p[l]={tx:-125,ty:-125,tz:z};z+=THICK[l as keyof typeof THICK];});
-  return p;
-}
-function buildExploded() {
-  let z=0;const p: any={};
-  LAYERS.forEach(l=>{p[l]={tx:-125,ty:-125,tz:z};z+=90;});
-  return p;
-}
+type LayerSpec = {
+  id: LayerId;
+  number: string;
+  name: string;
+  tagline: string;
+  benefits: [string, string];
+  image: string;
+  thumbBg: string;
+  side: "left" | "right";
+  stackedZ: number;
+  expandedZ: number;
+};
 
-const S=buildStacked(),E=buildExploded();
-const lerp=(a: number,b: number,t: number)=>a+(b-a)*t;
-const ease=(t: number)=>t<.5?2*t*t:-1+(4-2*t)*t;
-const clamp=(v: number,a: number,b: number)=>Math.min(b,Math.max(a,v));
+// Ordered bottom-to-top for 3D Z stacking
+const LAYER_SPECS: LayerSpec[] = [
+  {
+    id: "primer",
+    number: "05",
+    name: "Primer",
+    tagline: "Deep-penetrating bonding grip",
+    benefits: ["Seals concrete & vapor", "Prevents peeling & flaking"],
+    image: primerImg,
+    thumbBg: "bg-amber-900/90",
+    side: "right",
+    stackedZ: 0,
+    expandedZ: 0,
+  },
+  {
+    id: "screed",
+    number: "04",
+    name: "Screed",
+    tagline: "Self-levelling compound — eliminates dips",
+    benefits: ["Laser-flat slab leveling", "High compressive strength"],
+    image: screedImg,
+    thumbBg: "bg-stone-700",
+    side: "left",
+    stackedZ: 14,
+    expandedZ: 64,
+  },
+  {
+    id: "base",
+    number: "03",
+    name: "Base Coat",
+    tagline: "High-build pigmented structural base",
+    benefits: ["True colour lock & cushion", "Bridges hairline stress"],
+    image: baseImg,
+    thumbBg: "bg-zinc-900",
+    side: "right",
+    stackedZ: 28,
+    expandedZ: 128,
+  },
+  {
+    id: "design",
+    number: "02",
+    name: "Design Layer",
+    tagline: "Artistic metallic or Alpona finish",
+    benefits: ["3D depth & mirror swirl", "Grout-free easy cleaning"],
+    image: designImg,
+    thumbBg: "bg-slate-800",
+    side: "left",
+    stackedZ: 42,
+    expandedZ: 192,
+  },
+  {
+    id: "top",
+    number: "01",
+    name: "Top Coat",
+    tagline: "Crystal-clear gloss protection",
+    benefits: ["10-yr UV non-yellowing", "Scratch & chemical shield"],
+    image: topImg,
+    thumbBg: "bg-slate-50",
+    side: "right",
+    stackedZ: 56,
+    expandedZ: 256,
+  },
+];
+
+// Top-to-bottom display order for indicator dots & mobile switcher
+const DISPLAY_ORDER: LayerSpec[] = [...LAYER_SPECS].reverse();
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+const PERSPECTIVE_PX = 2000;
+
+/**
+ * Projects a 3D isometric Z offset onto screen Y pixels relative to the isoGroup origin,
+ * keeping 2D callout pointer lines aligned with each expanding 3D slab.
+ */
+function projectZToScreenY(tz: number, rotateXDeg: number): number {
+  const rad = (rotateXDeg * Math.PI) / 180;
+  const yCam = -tz * Math.sin(rad);
+  const zCam = tz * Math.cos(rad);
+  const perspectiveScale = PERSPECTIVE_PX / (PERSPECTIVE_PX - zCam);
+  return yCam * perspectiveScale;
+}
 
 export default function EpoxyLayers() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeLayer, setActiveLayer] = useState<string | null>(null);
-  const [hoveredLayer, setHoveredLayer] = useState<string | null>(null);
+  const [activeLayer, setActiveLayer] = useState<LayerId | null>(null);
+  const [selectedLayer, setSelectedLayer] = useState<LayerId | null>(null);
+  const [hoveredLayer, setHoveredLayer] = useState<LayerId | null>(null);
   const [progress, setProgress] = useState(0);
   const [isInView, setIsInView] = useState(false);
-  const hoveredLayerRef = useRef<string | null>(null);
-  hoveredLayerRef.current = hoveredLayer;
+
+  const manualOverrideRef = useRef<LayerId | null>(null);
+  const selectedLayerRef = useRef<LayerId | null>(null);
+  selectedLayerRef.current = selectedLayer;
+  manualOverrideRef.current = hoveredLayer ?? selectedLayer;
 
   useEffect(() => {
     let ticking = false;
@@ -44,37 +127,34 @@ export default function EpoxyLayers() {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
+
       const inView = rect.top <= windowHeight && rect.bottom >= 0;
       setIsInView(inView);
-
-      if (!inView) return;
-
-      const totalScroll = rect.height - windowHeight;
-      const currentScroll = -rect.top;
-      
-      const p = clamp(currentScroll / totalScroll, 0, 1);
-      setProgress(p);
-      
-      const ep = ease(clamp(p * 1.18, 0, 1));
-      
-      const isoGroup = document.getElementById('isoGroup');
-      if (isoGroup) {
-        isoGroup.style.transform = `rotateX(${lerp(57,50,ep)}deg) rotateZ(${lerp(-45,-43,ep)}deg)`;
+      if (!inView) {
+        if (selectedLayerRef.current) {
+          setSelectedLayer(null);
+        }
+        return;
       }
 
-      LAYERS.forEach(layer => {
-        const s = S[layer];
-        const e = E[layer];
-        const el = document.getElementById(`lc-${layer}`);
-        if (el) {
-          el.style.transform = `translate3d(${lerp(s.tx,e.tx,ep)}px,${lerp(s.ty,e.ty,ep)}px,${lerp(s.tz,e.tz,ep)}px)`;
+      const totalScroll = Math.max(1, rect.height - windowHeight);
+      const currentScroll = -rect.top;
+      const p = clamp(currentScroll / totalScroll, 0, 1);
+      setProgress(p);
+
+      if (!manualOverrideRef.current) {
+        if (p < 0.08) {
+          setActiveLayer(null);
+        } else {
+          // Walk focus sequentially 01 (Top Coat) -> 05 (Primer) across the scroll range
+          const focusProgress = clamp((p - 0.12) / 0.8, 0, 1);
+          const idx = clamp(
+            Math.round(focusProgress * (DISPLAY_ORDER.length - 1)),
+            0,
+            DISPLAY_ORDER.length - 1,
+          );
+          setActiveLayer(DISPLAY_ORDER[idx].id);
         }
-      });
-      
-      const pFocal = p > 0.03 ? LAYERS[clamp(Math.round((1-ep)*(LAYERS.length-1)),0,LAYERS.length-1)] : null;
-      if (!hoveredLayerRef.current) {
-        setActiveLayer(pFocal);
       }
     };
 
@@ -88,307 +168,480 @@ export default function EpoxyLayers() {
       }
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    handleScroll(); // Initial call
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  useEffect(() => {
-    if (hoveredLayer) {
-      setActiveLayer(hoveredLayer);
-    }
-  }, [hoveredLayer]);
+  const focal: LayerId | null = hoveredLayer ?? selectedLayer ?? activeLayer;
 
-  const focal = activeLayer;
+  // Expansion finishes cleanly by ~68% scroll so users can inspect all separated layers
+  const ep = easeInOutQuad(clamp(progress * 1.48, 0, 1));
+  const rotateXDeg = lerp(57, 50, ep);
+  const rotateZDeg = lerp(-45, -43, ep);
+
+  // Smoothly reveal side callouts as layers lift apart vertically
+  const calloutReveal = clamp((ep - 0.12) / 0.42, 0, 1);
   const isSticky = progress > 0 && progress < 0.99 && isInView;
 
+  const activeSpec =
+    DISPLAY_ORDER.find((item) => item.id === focal) ?? DISPLAY_ORDER[0];
+
+  const handleSelectLayer = (id: LayerId) => {
+    setSelectedLayer((prev) => (prev === id ? null : id));
+    setActiveLayer(id);
+  };
+
   return (
-    <section className="relative bg-background text-foreground font-sans" id="engineered-system">
-      <div 
+    <section
+      className="relative bg-background text-foreground font-sans"
+      id="engineered-system"
+      aria-label="Engineered 5-Layer Epoxy System"
+    >
+      {/* Fixed top scroll progress indicator while section is pinned */}
+      <div
         className={cn(
-          "fixed top-0 left-0 h-[3px] bg-gradient-to-r from-orange-500 to-orange-700 z-[999] transition-opacity duration-300",
-          isSticky ? "opacity-100" : "opacity-0"
-        )} 
-        style={{ width: `${progress * 100}%` }} 
+          "fixed top-0 left-0 h-[3px] bg-gradient-to-r from-orange-500 to-orange-700 z-[999] transition-opacity duration-300 pointer-events-none",
+          isSticky ? "opacity-100" : "opacity-0",
+        )}
+        style={{ width: `${progress * 100}%` }}
       />
-      
-      <div ref={containerRef} style={{ height: '400vh' }}>
-        <div className="sticky top-0 h-screen w-full flex flex-col md:flex-row overflow-hidden">
-          
-          {/* LEFT: ISO 3D scene */}
-          <div className="w-full md:w-[55%] h-[45vh] md:h-full flex items-center justify-center relative overflow-hidden bg-[radial-gradient(ellipse_70%_65%_at_50%_55%,hsl(var(--muted))_0%,hsl(var(--background))_100%)] z-10">
-            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(0,0,0,0.06)_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none opacity-50" />
-            <div className="absolute bottom-[17%] left-1/2 -translate-x-[48%] w-[280px] h-[45px] bg-[radial-gradient(ellipse,rgba(0,0,0,0.1)_0%,transparent_70%)] blur-[20px] pointer-events-none" />
-            
-            {/* ORANGE BLUR HUE */}
-            <div 
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/30 blur-[60px] md:blur-[100px] pointer-events-none transition-all duration-100 ease-out"
-              style={{
-                width: `${200 + progress * 500}px`,
-                height: `${200 + progress * 500}px`,
-                opacity: 0.1 + progress * 0.5
-              }}
-            />
-            
-            <div className="perspective-[2000px] [perspective-origin:50%_36%] w-[280px] h-[280px] md:w-[400px] md:h-[400px] relative mt-12 md:mt-0">
-              <div
-                className="absolute inset-0"
-                style={{ transformStyle: 'preserve-3d', transform: 'rotateX(57deg) rotateZ(-45deg)' }}
+
+      <div ref={containerRef} className="h-[340vh] md:h-[380vh]">
+        <div className="sticky top-0 h-screen min-h-[640px] w-full overflow-hidden flex flex-col justify-between bg-[radial-gradient(ellipse_75%_65%_at_50%_52%,hsl(var(--muted)/0.55)_0%,hsl(var(--background))_100%)] px-4 pt-20 pb-5 sm:pt-24 sm:pb-7">
+          {/* Subtle architectural dot texture */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(0,0,0,0.055)_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none opacity-45" />
+
+          {/* Ambient warm glow behind stack */}
+          <div
+            className="absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/20 blur-[75px] md:blur-[110px] pointer-events-none transition-[width,height,opacity] duration-150 ease-out"
+            style={{
+              width: `${220 + ep * 420}px`,
+              height: `${220 + ep * 420}px`,
+              opacity: 0.08 + ep * 0.36,
+            }}
+          />
+
+          {/* Top centered eyebrow */}
+          <div className="relative z-20 text-center shrink-0">
+            <p className="text-[10px] sm:text-xs tracking-[0.22em] uppercase font-semibold text-[#ea580c]">
+              <span className="font-bengali">প্রযুক্তিগত কাঠামো</span> • Engineered System
+            </p>
+          </div>
+
+          {/* Center interactive stage: giant watermark + 3D isometric stack + desktop side callouts */}
+          <div className="relative flex-1 w-full max-w-6xl mx-auto flex items-center justify-center min-h-0">
+            {/* Giant architectural watermark behind 3D stack */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center text-center z-0 leading-[0.88]"
+            >
+              <span
+                className="font-display font-bold tracking-tight bg-gradient-to-b from-[#9bb8bf]/80 via-[#b4cdcf]/65 to-[#cde0de]/45 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(24,48,54,0.06)]"
+                style={{ fontSize: "clamp(58px, 8.5vw, 122px)" }}
               >
-                <div 
-                  className="absolute w-[250px] h-[250px] left-1/2 top-1/2" 
-                  style={{ transformStyle: 'preserve-3d', transform: 'translate3d(-125px,-125px,-100px)' }}
+                5
+              </span>
+              <span
+                className="font-display font-bold uppercase tracking-[0.09em] bg-gradient-to-b from-[#8da8b3]/70 via-[#aac3c8]/55 to-[#c8dbd9]/38 bg-clip-text text-transparent -mt-1"
+                style={{ fontSize: "clamp(46px, 8.8vw, 126px)" }}
+              >
+                LAYER
+              </span>
+              <span
+                className="font-display font-bold uppercase tracking-[0.06em] whitespace-nowrap bg-gradient-to-b from-[#7f97a3]/75 via-[#9ab0ba]/55 to-[#bccdd4]/40 bg-clip-text text-transparent mt-1"
+                style={{ fontSize: "clamp(25px, 6vw, 84px)" }}
+              >
+                ONE PERFECT
+              </span>
+              <span
+                className="font-display font-bold uppercase tracking-[0.09em] bg-gradient-to-b from-[#8da8b5]/68 via-[#abc2cc]/50 to-[#cbdce0]/32 bg-clip-text text-transparent mt-1"
+                style={{ fontSize: "clamp(42px, 7.8vw, 110px)" }}
+              >
+                FLOOR
+              </span>
+            </div>
+
+            {/* 3D Isometric Stack Anchor */}
+            <div
+              className="relative z-10 w-full h-full flex items-center justify-center"
+              style={{
+                perspective: `${PERSPECTIVE_PX}px`,
+                perspectiveOrigin: "50% 42%",
+              }}
+            >
+              {/* Soft floor shadow beneath concrete base */}
+              <div
+                aria-hidden="true"
+                className="absolute left-1/2 top-[76%] md:top-[78%] -translate-x-1/2 w-[230px] md:w-[320px] h-[42px] bg-[radial-gradient(ellipse,rgba(0,0,0,0.16)_0%,transparent_72%)] blur-[16px] pointer-events-none"
+              />
+
+              {/* Centered isometric anchor positioned at lower-middle so layers expand upward cleanly */}
+              <div className="relative w-[280px] h-[280px] md:w-[380px] md:h-[380px] translate-y-[58px] md:translate-y-[88px] scale-[0.76] sm:scale-[0.86] md:scale-100">
+                {/* Fixed concrete foundation slab */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    transform: "rotateX(57deg) rotateZ(-45deg)",
+                  }}
                 >
-                  <img 
-                    src={concreteImg} 
-                    alt="Concrete Base" 
-                    className="absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-2xl scale-[1.8]"
-                    style={{ 
-                      transform: 'rotateZ(45deg) rotateX(-57deg)',
-                      transformOrigin: 'center center',
-                      maskImage: 'linear-gradient(to top, transparent 30%, black 60%)', WebkitMaskImage: 'linear-gradient(to top, transparent 5%, black 40%)'
+                  <div
+                    className="absolute w-[250px] h-[250px] left-1/2 top-1/2"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: "translate3d(-125px, -125px, -90px)",
                     }}
-                  />
+                  >
+                    <img
+                      src={concreteImg}
+                      alt="Prepared concrete substrate slab"
+                      className="absolute inset-0 w-full h-full object-contain drop-shadow-2xl scale-[1.82]"
+                      style={{
+                        transform: "rotateZ(45deg) rotateX(-57deg)",
+                        transformOrigin: "center center",
+                        maskImage:
+                          "linear-gradient(to top, transparent 22%, black 58%)",
+                        WebkitMaskImage:
+                          "linear-gradient(to top, transparent 20%, black 54%)",
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Expanding 5-layer isometric stack */}
+                <div
+                  id="isoGroup"
+                  className="absolute inset-0"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    transform: `rotateX(${rotateXDeg}deg) rotateZ(${rotateZDeg}deg)`,
+                  }}
+                >
+                  {LAYER_SPECS.map((layer) => {
+                    const tz = lerp(layer.stackedZ, layer.expandedZ, ep);
+                    const isFocused = focal === layer.id;
+
+                    return (
+                      <button
+                        key={layer.id}
+                        id={`lc-${layer.id}`}
+                        type="button"
+                        aria-label={`${layer.name}: ${layer.tagline}`}
+                        aria-pressed={isFocused}
+                        className="absolute w-[250px] h-[250px] left-1/2 top-1/2 cursor-pointer border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-2xl"
+                        style={{
+                          transformStyle: "preserve-3d",
+                          transform: `translate3d(-125px, -125px, ${tz}px)`,
+                        }}
+                        onClick={() => handleSelectLayer(layer.id)}
+                        onMouseEnter={() => setHoveredLayer(layer.id)}
+                        onMouseLeave={() => setHoveredLayer(null)}
+                      >
+                        <img
+                          src={layer.image}
+                          alt={layer.name}
+                          className={cn(
+                            "absolute inset-0 w-full h-full object-contain transition-all duration-300 pointer-events-none",
+                            isFocused
+                              ? "opacity-100 scale-[1.13] drop-shadow-[0_20px_32px_rgba(234,88,12,0.28)]"
+                              : "opacity-95 scale-[1.02] drop-shadow-xl",
+                          )}
+                          style={{
+                            transform: `rotateZ(${-rotateZDeg}deg) rotateX(${-rotateXDeg}deg)`,
+                            transformOrigin: "center center",
+                          }}
+                        />
+
+                        {/* Specular glass reflection sweep on Top Coat */}
+                        {layer.id === "top" && (
+                          <div
+                            className="absolute inset-0 pointer-events-none overflow-hidden rounded-[20px]"
+                            style={{
+                              maskImage: `url(${topImg})`,
+                              maskSize: "contain",
+                              maskPosition: "center",
+                              maskRepeat: "no-repeat",
+                              WebkitMaskImage: `url(${topImg})`,
+                              WebkitMaskSize: "contain",
+                              WebkitMaskPosition: "center",
+                              WebkitMaskRepeat: "no-repeat",
+                              transform: `rotateZ(${-rotateZDeg}deg) rotateX(${-rotateXDeg}deg) scale(1.06)`,
+                              transformOrigin: "center center",
+                            }}
+                          >
+                            <div className="absolute top-0 -left-[100%] w-[150%] h-full bg-gradient-to-r from-transparent via-white/60 to-transparent skew-x-12 animate-glass-sweep" />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div id="isoGroup" className="absolute inset-0" style={{ transformStyle: 'preserve-3d', transform: 'rotateX(57deg) rotateZ(-45deg)' }}>
-                
-                {/* LAYER CARDS */}
-                {LAYERS.map((l) => (
-                  <div 
-                    key={l}
-                    id={`lc-${l}`}
-                    className="absolute w-[250px] h-[250px] left-1/2 top-1/2 cursor-pointer transition-[filter,opacity] duration-300"
-                    style={{ transformStyle: 'preserve-3d' }}
-                    onClick={() => setActiveLayer(l)}
-                    onMouseEnter={() => setHoveredLayer(l)}
-                    onMouseLeave={() => setHoveredLayer(null)}
-                  >
-                    <img 
-                      src={IMAGES[l as keyof typeof IMAGES]} 
-                      alt={NAMES[l as keyof typeof NAMES]} 
-                      className={cn(
-                        "absolute inset-0 w-full h-full object-contain transition-all duration-300 pointer-events-none drop-shadow-xl",
-                        focal === l ? "opacity-100 scale-[1.6]" : "opacity-90 scale-[1.05]"
-                      )}
-                      style={{ 
-                        transform: 'rotateZ(45deg) rotateX(-57deg)',
-                        transformOrigin: 'center center'
-                      }}
-                    />
-                    
-                    {/* GLASS ANIMATION FOR TOP COAT */}
-                    {l === 'top' && (
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[20px]" style={{
-                        maskImage: `url(${topImg})`,
-                        maskSize: 'contain',
-                        maskPosition: 'center',
-                        maskRepeat: 'no-repeat',
-                        WebkitMaskImage: `url(${topImg})`,
-                        WebkitMaskSize: 'contain',
-                        WebkitMaskPosition: 'center',
-                        WebkitMaskRepeat: 'no-repeat',
-                        transform: 'rotateZ(45deg) rotateX(-57deg) scale(1.1)',
-                        transformOrigin: 'center center'
-                      }}>
-                        <div className="absolute top-0 -left-[100%] w-[150%] h-full bg-gradient-to-r from-transparent via-white/60 to-transparent skew-x-12 animate-glass-sweep" />
-                      </div>
-                    )}
-                  </div>
-                ))}
+              {/* DESKTOP CALLOUTS + POINTER LINES BESIDE EACH EXPANDED LAYER (md+) */}
+              <div
+                className="hidden md:block absolute inset-0 pointer-events-none z-20"
+                style={{
+                  opacity: calloutReveal,
+                  transition: "opacity 160ms linear",
+                }}
+              >
+                {DISPLAY_ORDER.map((layer) => {
+                  const tz = lerp(layer.stackedZ, layer.expandedZ, ep);
+                  const screenY = projectZToScreenY(tz, rotateXDeg);
+                  const isFocused = focal === layer.id;
+                  const isRight = layer.side === "right";
 
+                  return (
+                    <div
+                      key={layer.id}
+                      className="absolute left-0 right-0 top-1/2"
+                      style={{
+                        transform: `translateY(${88 + screenY}px) translateY(-50%)`,
+                      }}
+                    >
+                      {/* Pointer dot on slab + crisp horizontal leader line */}
+                      <div
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute top-1/2 -translate-y-1/2 flex items-center transition-all duration-300",
+                          isRight
+                            ? "left-[calc(50%+34px)] lg:left-[calc(50%+44px)] flex-row"
+                            : "right-[calc(50%+34px)] lg:right-[calc(50%+44px)] flex-row-reverse",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-2 w-2 rounded-full shrink-0 transition-all duration-300",
+                            isFocused
+                              ? "bg-orange-500 ring-4 ring-orange-500/25 scale-110"
+                              : "bg-foreground/75",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "h-[1px] w-[66px] lg:w-[108px] transition-all duration-300",
+                            isFocused
+                              ? isRight
+                                ? "bg-gradient-to-r from-orange-500 to-orange-400/70"
+                                : "bg-gradient-to-l from-orange-500 to-orange-400/70"
+                              : "bg-foreground/35",
+                          )}
+                        />
+                      </div>
+
+                      {/* Frosted callout card with thumbnail, layer name & benefits */}
+                      <button
+                        type="button"
+                        data-testid={`layer-callout-${layer.id}`}
+                        onClick={() => handleSelectLayer(layer.id)}
+                        onMouseEnter={() => setHoveredLayer(layer.id)}
+                        onMouseLeave={() => setHoveredLayer(null)}
+                        aria-label={`${layer.name}: ${layer.tagline}. ${layer.benefits.join(". ")}`}
+                        aria-pressed={isFocused}
+                        className={cn(
+                          "pointer-events-auto absolute top-1/2 -translate-y-1/2 text-left rounded-2xl border backdrop-blur-md px-3 lg:px-3.5 py-2.5 transition-all duration-300 cursor-pointer w-[212px] lg:w-[272px] xl:w-[292px]",
+                          isRight
+                            ? "left-[calc(50%+104px)] lg:left-[calc(50%+156px)]"
+                            : "right-[calc(50%+104px)] lg:right-[calc(50%+156px)]",
+                          isFocused
+                            ? "bg-white/95 border-orange-400/70 shadow-[0_14px_34px_rgba(234,88,12,0.14)] scale-[1.03]"
+                            : "bg-white/85 border-border/60 shadow-[0_8px_24px_rgba(0,0,0,0.05)] hover:bg-white/95 hover:border-border",
+                        )}
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <div
+                            className={cn(
+                              "w-9 h-9 lg:w-10 lg:h-10 rounded-xl shrink-0 border border-black/10 overflow-hidden flex items-center justify-center p-0.5 mt-0.5",
+                              layer.thumbBg,
+                            )}
+                          >
+                            <img
+                              src={layer.image}
+                              alt=""
+                              className="w-full h-full object-contain scale-[1.35] drop-shadow-xs"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-display font-semibold text-xs lg:text-sm text-foreground leading-tight">
+                                {layer.name}
+                              </span>
+                              <span
+                                className={cn(
+                                  "font-display text-[11px] font-semibold italic tabular-nums",
+                                  isFocused
+                                    ? "text-orange-600"
+                                    : "text-muted-foreground/70",
+                                )}
+                              >
+                                {layer.number}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                              {layer.tagline}
+                            </p>
+
+                            {/* Layer benefits list */}
+                            <ul className="mt-1.5 space-y-0.5 border-t border-border/45 pt-1.5">
+                              {layer.benefits.map((benefit) => (
+                                <li
+                                  key={benefit}
+                                  className={cn(
+                                    "flex items-center gap-1.5 text-[10px] lg:text-[11px] leading-tight",
+                                    isFocused
+                                      ? "text-foreground font-medium"
+                                      : "text-foreground/75",
+                                  )}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                      "h-1.5 w-1.5 rounded-full shrink-0",
+                                      isFocused
+                                        ? "bg-orange-500"
+                                        : "bg-teal-600/70",
+                                    )}
+                                  />
+                                  <span className="truncate">{benefit}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-            <div 
-              className={cn(
-                "absolute bottom-[24px] md:bottom-[36px] left-1/2 -translate-x-1/2 bg-foreground text-background font-display text-[13px] font-semibold tracking-wider px-[20px] py-[7px] rounded-full transition-opacity duration-300 pointer-events-none whitespace-nowrap shadow-lg z-20",
-                focal ? "opacity-100" : "opacity-0"
-              )}
-            >
-              {focal && NAMES[focal as keyof typeof NAMES]}
             </div>
           </div>
 
-          {/* RIGHT: Layer info panel */}
-          <div className="w-full md:w-[45%] h-[55vh] md:h-full flex flex-col justify-center px-6 md:px-[52px] border-t md:border-t-0 md:border-l border-border/40 bg-background z-20">
-            <div className="mb-[24px] md:mb-[36px]">
-              <div className="text-[10px] tracking-[0.16em] uppercase font-semibold mb-[10px] text-[#ff8904]">
-                প্রযুক্তিগত কাঠামো • Engineered System
+          {/* MOBILE LAYER INDICATOR CARD & SELECTOR (< md) */}
+          <div className="relative z-20 md:hidden w-full max-w-md mx-auto shrink-0 space-y-2.5">
+            <div className="rounded-2xl border border-orange-300/60 bg-white/95 backdrop-blur-md px-3.5 py-3 shadow-[0_10px_28px_rgba(0,0,0,0.07)]">
+              <div className="flex items-start gap-3">
+                <div
+                  className={cn(
+                    "w-10 h-10 rounded-xl shrink-0 border border-black/10 overflow-hidden flex items-center justify-center p-0.5",
+                    activeSpec.thumbBg,
+                  )}
+                >
+                  <img
+                    src={activeSpec.image}
+                    alt={activeSpec.name}
+                    className="w-full h-full object-contain scale-[1.35]"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display font-semibold text-sm text-foreground">
+                      {activeSpec.name}
+                    </span>
+                    <span className="font-display text-xs font-semibold italic text-orange-600">
+                      Layer {activeSpec.number} / 05
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {activeSpec.tagline}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {activeSpec.benefits.map((benefit) => (
+                      <span
+                        key={benefit}
+                        className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200/80 px-2 py-0.5 text-[10px] font-medium text-orange-950"
+                      >
+                        <span className="h-1 w-1 rounded-full bg-orange-500" />
+                        {benefit}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <h2 className="font-display font-bold text-3xl md:text-[clamp(28px,3vw,42px)] leading-[1.08] text-foreground">
-                Five layers.<br/><em className="italic font-light text-muted-foreground">One perfect</em><br/>floor.
-              </h2>
-              <p className="mt-[14px] text-[13px] text-muted-foreground leading-[1.6] max-w-[320px] hidden sm:block">
-                Scroll to explore each structural layer of our premium epoxy system — from deep-penetrating bonding primer to the final scratch-resistant gloss coat.
-              </p>
             </div>
 
-            <div className="flex flex-col gap-[4px]">
-              {/* Top Coat */}
-              <div 
-                className={cn(
-                  "flex items-center gap-[14px] p-[10px_14px] md:p-[12px_14px] rounded-[16px] cursor-pointer transition-all duration-300 border",
-                  focal === 'top' ? "bg-muted/50 border-border md:translate-x-[8px] shadow-sm" : "border-transparent hover:bg-muted/30 hover:border-border/50 hover:md:translate-x-[4px]"
-                )}
-                onClick={() => setActiveLayer('top')}
-                onMouseEnter={() => setHoveredLayer('top')}
-                onMouseLeave={() => setHoveredLayer(null)}
-              >
-                <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-[10px] shrink-0 border border-border/50 overflow-hidden bg-slate-50 flex items-center justify-center p-1">
-                  <img src={topImg} className="w-full h-full object-contain scale-[1.7] drop-shadow-sm" style={{ transform: 'rotateZ(45deg) rotateX(-57deg)' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-display font-semibold text-[13px] md:text-[15px] text-foreground mb-[2px]">Top Coat</div>
-                  <div className="text-[10px] md:text-[12px] text-muted-foreground leading-[1.4]">Crystal-clear gloss protection</div>
-                </div>
-                <span className={cn(
-                  "font-display text-[18px] md:text-[22px] font-light italic shrink-0 transition-colors",
-                  focal === 'top' ? "text-orange-500" : "text-muted/60"
-                )}>01</span>
-              </div>
-
-              {/* Design Layer */}
-              <div 
-                className={cn(
-                  "flex items-center gap-[14px] p-[10px_14px] md:p-[12px_14px] rounded-[16px] cursor-pointer transition-all duration-300 border",
-                  focal === 'design' ? "bg-muted/50 border-border md:translate-x-[8px] shadow-sm" : "border-transparent hover:bg-muted/30 hover:border-border/50 hover:md:translate-x-[4px]"
-                )}
-                onClick={() => setActiveLayer('design')}
-                onMouseEnter={() => setHoveredLayer('design')}
-                onMouseLeave={() => setHoveredLayer(null)}
-              >
-                <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-[10px] shrink-0 border border-border/50 overflow-hidden bg-slate-800 flex items-center justify-center p-1">
-                   <img src={designImg} className="w-full h-full object-contain scale-[1.7] drop-shadow-sm" style={{ transform: 'rotateZ(45deg) rotateX(-57deg)' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-display font-semibold text-[13px] md:text-[15px] text-foreground mb-[2px]">Design Layer</div>
-                  <div className="text-[10px] md:text-[12px] text-muted-foreground leading-[1.4]">Artistic metallic or Alpona finish</div>
-                </div>
-                <span className={cn(
-                  "font-display text-[18px] md:text-[22px] font-light italic shrink-0 transition-colors",
-                  focal === 'design' ? "text-orange-500" : "text-muted/60"
-                )}>02</span>
-              </div>
-
-              {/* Base */}
-              <div 
-                className={cn(
-                  "flex items-center gap-[14px] p-[10px_14px] md:p-[12px_14px] rounded-[16px] cursor-pointer transition-all duration-300 border",
-                  focal === 'base' ? "bg-muted/50 border-border md:translate-x-[8px] shadow-sm" : "border-transparent hover:bg-muted/30 hover:border-border/50 hover:md:translate-x-[4px]"
-                )}
-                onClick={() => setActiveLayer('base')}
-                onMouseEnter={() => setHoveredLayer('base')}
-                onMouseLeave={() => setHoveredLayer(null)}
-              >
-                <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-[10px] shrink-0 border border-border/50 overflow-hidden bg-zinc-900 flex items-center justify-center p-1">
-                   <img src={baseImg} className="w-full h-full object-contain scale-[1.7] drop-shadow-sm" style={{ transform: 'rotateZ(45deg) rotateX(-57deg)' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-display font-semibold text-[13px] md:text-[15px] text-foreground mb-[2px]">Base Coat</div>
-                  <div className="text-[10px] md:text-[12px] text-muted-foreground leading-[1.4]">High-build pigmented structural base</div>
-                </div>
-                <span className={cn(
-                  "font-display text-[18px] md:text-[22px] font-light italic shrink-0 transition-colors",
-                  focal === 'base' ? "text-orange-500" : "text-muted/60"
-                )}>03</span>
-              </div>
-
-              {/* Screed */}
-              <div 
-                className={cn(
-                  "flex items-center gap-[14px] p-[10px_14px] md:p-[12px_14px] rounded-[16px] cursor-pointer transition-all duration-300 border",
-                  focal === 'screed' ? "bg-muted/50 border-border md:translate-x-[8px] shadow-sm" : "border-transparent hover:bg-muted/30 hover:border-border/50 hover:md:translate-x-[4px]"
-                )}
-                onClick={() => setActiveLayer('screed')}
-                onMouseEnter={() => setHoveredLayer('screed')}
-                onMouseLeave={() => setHoveredLayer(null)}
-              >
-                <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-[10px] shrink-0 border border-border/50 overflow-hidden bg-stone-700 flex items-center justify-center p-1">
-                   <img src={screedImg} className="w-full h-full object-contain scale-[1.7] drop-shadow-sm" style={{ transform: 'rotateZ(45deg) rotateX(-57deg)' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-display font-semibold text-[13px] md:text-[15px] text-foreground mb-[2px]">Screed</div>
-                  <div className="text-[10px] md:text-[12px] text-muted-foreground leading-[1.4]">Self-levelling compound — eliminates dips</div>
-                </div>
-                <span className={cn(
-                  "font-display text-[18px] md:text-[22px] font-light italic shrink-0 transition-colors",
-                  focal === 'screed' ? "text-orange-500" : "text-muted/60"
-                )}>04</span>
-              </div>
-
-              {/* Primer */}
-              <div 
-                className={cn(
-                  "flex items-center gap-[14px] p-[10px_14px] md:p-[12px_14px] rounded-[16px] cursor-pointer transition-all duration-300 border",
-                  focal === 'primer' ? "bg-muted/50 border-border md:translate-x-[8px] shadow-sm" : "border-transparent hover:bg-muted/30 hover:border-border/50 hover:md:translate-x-[4px]"
-                )}
-                onClick={() => setActiveLayer('primer')}
-                onMouseEnter={() => setHoveredLayer('primer')}
-                onMouseLeave={() => setHoveredLayer(null)}
-              >
-                <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-[10px] shrink-0 border border-border/50 overflow-hidden bg-amber-800 flex items-center justify-center p-1">
-                   <img src={primerImg} className="w-full h-full object-contain scale-[1.7] drop-shadow-sm" style={{ transform: 'rotateZ(45deg) rotateX(-57deg)' }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-display font-semibold text-[13px] md:text-[15px] text-foreground mb-[2px]">Primer</div>
-                  <div className="text-[10px] md:text-[12px] text-muted-foreground leading-[1.4]">Deep-penetrating bonding grip</div>
-                </div>
-                <span className={cn(
-                  "font-display text-[18px] md:text-[22px] font-light italic shrink-0 transition-colors",
-                  focal === 'primer' ? "text-orange-500" : "text-muted/60"
-                )}>05</span>
-              </div>
-
+            <div
+              className="grid grid-cols-5 gap-1.5"
+              role="group"
+              aria-label="Select epoxy floor layer"
+            >
+              {DISPLAY_ORDER.map((layer) => {
+                const isSelected = activeSpec.id === layer.id;
+                return (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    onClick={() => handleSelectLayer(layer.id)}
+                    aria-label={`${layer.number} ${layer.name}`}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "rounded-xl border px-1.5 py-1.5 text-center transition-all text-[10px] font-semibold leading-tight",
+                      isSelected
+                        ? "border-orange-500 bg-orange-500 text-white shadow-sm"
+                        : "border-border/70 bg-white/80 text-foreground/80 hover:bg-white",
+                    )}
+                  >
+                    <span className="block text-[9px] opacity-80">
+                      {layer.number}
+                    </span>
+                    <span className="block truncate">
+                      {layer.name.replace(" Layer", "").replace(" Coat", "")}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          {/* Bottom frosted explanatory caption matching architectural layout */}
+          <div className="hidden md:block relative z-20 mx-auto max-w-md rounded-3xl border border-white/80 bg-white/85 backdrop-blur-md px-7 py-4 text-center shadow-[0_12px_36px_rgba(0,0,0,0.06)] shrink-0">
+            <p className="text-xs lg:text-[13px] text-muted-foreground leading-relaxed">
+              Scroll to explore each structural layer of our premium epoxy system
+              — from deep-penetrating bonding primer to the final scratch-resistant
+              gloss coat.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Side Track */}
-      <div 
+      {/* Side vertical progress track + clickable 01-05 layer dots */}
+      <div
         className={cn(
-          "fixed right-[12px] md:right-[24px] top-1/2 -translate-y-1/2 flex flex-col items-center gap-[8px] z-[100] transition-opacity duration-300 pointer-events-none md:pointer-events-auto",
-          isSticky ? "opacity-100" : "opacity-0"
+          "fixed right-3 md:right-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-[100] transition-opacity duration-300 pointer-events-none md:pointer-events-auto",
+          isSticky ? "opacity-100" : "opacity-0",
         )}
       >
-        <div className="w-[2px] h-[40px] md:h-[60px] bg-border rounded-[2px] overflow-hidden">
-          <div className="w-full bg-foreground rounded-[2px] transition-[height] duration-100 ease-linear" style={{ height: `${progress * 100}%` }} />
+        <div className="w-[2px] h-10 md:h-14 bg-border rounded-full overflow-hidden">
+          <div
+            className="w-full bg-orange-500 rounded-full transition-[height] duration-100 ease-linear"
+            style={{ height: `${progress * 100}%` }}
+          />
         </div>
-        <div className="flex flex-col gap-[6px] pointer-events-auto">
-          {LAYERS.slice().reverse().map((l, i) => {
-            const fi = focal ? LAYERS.length - 1 - LAYERS.indexOf(focal) : -1;
+        <div className="flex flex-col gap-1.5 pointer-events-auto">
+          {DISPLAY_ORDER.map((layer) => {
+            const isFocal = focal === layer.id;
             return (
-              <div 
-                key={l}
+              <button
+                key={layer.id}
+                type="button"
+                aria-label={`Jump to ${layer.name}`}
+                aria-pressed={isFocal}
+                onClick={() => handleSelectLayer(layer.id)}
                 className={cn(
-                  "w-[6px] h-[6px] md:w-[8px] md:h-[8px] rounded-full cursor-pointer transition-all duration-200 border-[1.5px] border-transparent",
-                  fi === i ? "bg-orange-500 scale-[1.3] shadow-[0_0_8px_rgba(249,115,22,0.5)]" : "bg-muted-foreground/30 hover:bg-muted-foreground"
+                  "rounded-full transition-all duration-300 cursor-pointer border-0 p-0",
+                  isFocal
+                    ? "w-2 h-2 md:w-2.5 md:h-2.5 bg-orange-500 scale-125"
+                    : "w-1.5 h-1.5 bg-border hover:bg-muted-foreground",
                 )}
-                onClick={() => {
-                  if (containerRef.current) {
-                    const rect = containerRef.current.getBoundingClientRect();
-                    const top = window.scrollY + rect.top;
-                    const max = rect.height - window.innerHeight;
-                    window.scrollTo({ top: top + max * (i / (LAYERS.length - 1)) * 0.88, behavior: 'smooth' });
-                  }
-                }}
               />
             );
           })}
         </div>
-        <div className="w-[2px] h-[40px] md:h-[60px] bg-border rounded-[2px]" />
-      </div>
-
-      {/* Scroll Hint */}
-      <div 
-        className={cn(
-          "fixed bottom-[24px] md:bottom-[32px] left-1/2 md:left-[27.5%] -translate-x-1/2 flex items-center gap-[10px] transition-opacity duration-500 pointer-events-none z-50",
-          (isSticky && progress < 0.04) ? "opacity-100" : "opacity-0"
-        )}
-      >
-        <div className="w-[30px] md:w-[40px] h-[1px] bg-muted-foreground" />
-        <span className="text-[9px] md:text-[10px] tracking-[0.14em] uppercase text-muted-foreground font-semibold">Scroll to explore</span>
       </div>
     </section>
   );
