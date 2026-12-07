@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from "react";
-import { Lock, ShieldCheck, X } from "lucide-react";
+import { ShieldCheck, X } from "lucide-react";
 
 export interface ProtectedLightboxImage {
   src: string;
@@ -14,13 +14,12 @@ interface ProtectedImageLightboxProps {
   onClose: () => void;
 }
 
-/** Tiled diagonal SVG watermark data URI (BENGAL EPOXY) rendered inside the protective shield. */
+/** Subtle, soft-blended diagonal watermark pattern that stays unobtrusive over photos. */
 const WATERMARK_TILE_SVG = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="170" viewBox="0 0 260 170">
-    <g transform="rotate(-26 130 85)" font-family="system-ui, -apple-system, sans-serif" font-weight="700">
-      <text x="18" y="64" font-size="18" letter-spacing="4" fill="rgba(255,255,255,0.22)">BENGAL EPOXY</text>
-      <text x="34" y="88" font-size="10" letter-spacing="3" fill="rgba(255,210,125,0.20)">PROTECTED DESIGN PREVIEW</text>
-      <text x="-30" y="148" font-size="16" letter-spacing="4" fill="rgba(255,255,255,0.16)">BENGAL EPOXY</text>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
+    <g transform="rotate(-24 160 110)" font-family="system-ui, -apple-system, sans-serif" font-weight="600">
+      <text x="36" y="78" font-size="13" letter-spacing="4" fill="rgba(255,255,255,0.11)">BENGAL EPOXY</text>
+      <text x="-12" y="182" font-size="12" letter-spacing="4" fill="rgba(255,235,190,0.09)">BENGAL EPOXY</text>
     </g>
   </svg>`,
 );
@@ -31,7 +30,7 @@ const LOCKED_IMG_STYLE = {
   userSelect: "none",
 } as CSSProperties;
 
-/** Fullscreen protected media lightbox with Bengal Epoxy watermark & browser download lock. */
+/** Fullscreen protected media lightbox with subtle blended watermark & browser download lock. */
 export function ProtectedImageLightbox({ image, onClose }: ProtectedImageLightboxProps) {
   useEffect(() => {
     if (!image) return;
@@ -65,7 +64,7 @@ export function ProtectedImageLightbox({ image, onClose }: ProtectedImageLightbo
 
   return (
     <div
-      className="be-protected-media fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#090604]/95 p-3 backdrop-blur-md select-none sm:p-6"
+      className="be-protected-media fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#090604]/96 p-1.5 backdrop-blur-md select-none sm:p-3"
       role="dialog"
       aria-modal="true"
       aria-label={`Fullscreen protected preview: ${image.title ?? image.alt}`}
@@ -73,44 +72,40 @@ export function ProtectedImageLightbox({ image, onClose }: ProtectedImageLightbo
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
-      {/* Top Info & Close Header */}
+      {/* Compact Header Bar */}
       <div
-        className="relative z-30 mb-3 flex w-full max-w-5xl items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/55 px-4 py-2.5 text-white shadow-lg backdrop-blur-md"
+        className="relative z-30 mb-1.5 flex w-full max-w-[97vw] items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-white backdrop-blur-md sm:px-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            {image.badge && (
-              <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">
-                {image.badge}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-white/85">
-              <Lock className="h-3 w-3 text-amber-300" />
-              Protected View
+        <div className="flex min-w-0 items-center gap-2.5">
+          {image.badge && (
+            <span className="hidden shrink-0 rounded-full border border-amber-300/30 bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-200 sm:inline-flex">
+              {image.badge}
             </span>
-          </div>
-          <h2 className="mt-1 truncate font-display text-base font-semibold sm:text-lg">
-            {image.title ?? image.alt}
-          </h2>
-          {image.subtitle && (
-            <p className="truncate text-[11px] text-white/65">{image.subtitle}</p>
           )}
+          <div className="min-w-0">
+            <h2 className="truncate font-display text-sm font-semibold sm:text-base">
+              {image.title ?? image.alt}
+            </h2>
+            {image.subtitle && (
+              <p className="truncate text-[10px] text-white/60">{image.subtitle}</p>
+            )}
+          </div>
         </div>
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Close fullscreen preview"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white transition hover:bg-white/25"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/25"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Protected Image Viewport */}
+      {/* Maximized Protected Image Viewport */}
       <div
-        className="relative flex max-h-[82vh] max-w-[95vw] items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl"
+        className="relative flex max-h-[89vh] max-w-[97vw] items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
         onContextMenu={(e) => e.preventDefault()}
         onDragStart={(e) => e.preventDefault()}
@@ -122,10 +117,10 @@ export function ProtectedImageLightbox({ image, onClose }: ProtectedImageLightbo
           onContextMenu={(e) => e.preventDefault()}
           onDragStart={(e) => e.preventDefault()}
           style={LOCKED_IMG_STYLE}
-          className="pointer-events-none max-h-[80vh] max-w-[92vw] select-none object-contain"
+          className="pointer-events-none max-h-[88vh] max-w-[96vw] select-none object-contain"
         />
 
-        {/* Transparent Interactive Shield + Repeating Tiled Watermark (intercepts right-click / drag / save) */}
+        {/* Subtle Blended Watermark Shield (intercepts right-click / drag / save without distracting) */}
         <div
           aria-hidden="true"
           onContextMenu={(e) => e.preventDefault()}
@@ -133,31 +128,21 @@ export function ProtectedImageLightbox({ image, onClose }: ProtectedImageLightbo
           style={{
             backgroundImage: `url("data:image/svg+xml,${WATERMARK_TILE_SVG}")`,
             backgroundRepeat: "repeat",
+            mixBlendMode: "screen",
             ...LOCKED_IMG_STYLE,
           }}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center select-none"
+          className="absolute inset-0 z-20 select-none"
         >
-          {/* Crisp Central Bengal Epoxy Brand Watermark Stamp */}
-          <div className="pointer-events-none rounded-2xl border border-white/20 bg-black/25 px-5 py-2.5 text-center backdrop-blur-[1px]">
-            <div className="font-display text-lg font-bold tracking-[0.28em] text-white/55 sm:text-2xl">
-              BENGAL EPOXY
-            </div>
-            <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-amber-200/55">
-              Official Architectural Finish • Do Not Reproduce
-            </div>
-          </div>
-
-          {/* Top Corner Security Stamp */}
-          <div className="pointer-events-none absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/80 backdrop-blur-sm">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
-            <span>Bengal Epoxy Watermark • Download Locked</span>
+          <div className="pointer-events-none absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/30 px-2 py-0.5 text-[9px] font-medium text-white/55 backdrop-blur-[2px]">
+            <ShieldCheck className="h-2.5 w-2.5 text-amber-300/70" />
+            <span>Bengal Epoxy</span>
           </div>
         </div>
       </div>
 
-      {/* Footer Hint */}
-      <p className="relative z-30 mt-3 text-center text-[11px] text-white/55">
-        Click outside or press <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white">Esc</kbd> to exit preview • Image downloads disabled
+      {/* Discreet Footer Hint */}
+      <p className="relative z-30 mt-1 text-center text-[10px] text-white/40">
+        Tap outside or press <kbd className="rounded bg-white/10 px-1 py-0.5 font-mono text-[9px] text-white/70">Esc</kbd> to close
       </p>
     </div>
   );

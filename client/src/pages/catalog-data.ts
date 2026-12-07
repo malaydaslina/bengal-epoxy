@@ -208,7 +208,7 @@ export const COLOR_FAMILIES: ColorFamily[] = [
   "Multi-Color / Custom",
 ];
 
-/** Curated Top 10 showcase IDs displayed by default under "All" (2–3 hero designs per line) */
+/** Curated Top 12 showcase IDs displayed by default under "All" (fills 2-col, 3-col, and 4-col grids with zero blank slots) */
 export const TOP_ALL_DESIGN_IDS: string[] = [
   "flow-m1",
   "flow-m6",
@@ -217,6 +217,8 @@ export const TOP_ALL_DESIGN_IDS: string[] = [
   "mono-b20",
   "mono-b5",
   "smoky-graphite",
+  "marble-black-onyx",
+  "granular-quartz-grip",
   "flakes-granite",
   "3d-optical-depth",
   "custom-alpona-fusion",

@@ -813,8 +813,11 @@ export default function CatalogPage() {
           <span>
             {isDefaultAllTopView ? (
               <>
-                Showing <strong className="text-foreground">Top 10 Curated Designs</strong> across
-                categories (out of {CATALOG_PRODUCTS.length} total systems)
+                Showing{" "}
+                <strong className="text-foreground">
+                  Top {TOP_ALL_DESIGN_IDS.length} Curated Designs
+                </strong>{" "}
+                across categories (out of {CATALOG_PRODUCTS.length} total systems)
               </>
             ) : (
               <>
@@ -837,7 +840,7 @@ export default function CatalogPage() {
                 data-testid="button-toggle-all-top10"
               >
                 {showAllInAllTab
-                  ? "Show Top 10 Curated Only"
+                  ? `Show Top ${TOP_ALL_DESIGN_IDS.length} Curated Only`
                   : `Browse All ${CATALOG_PRODUCTS.length} Designs`}
               </button>
             )}
@@ -872,7 +875,7 @@ export default function CatalogPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map((product) => {
               const { safeSel, thickness, finish, unitPrice } = getConfiguredDetails(
                 product,
@@ -884,11 +887,11 @@ export default function CatalogPage() {
                 <div
                   key={product.id}
                   onClick={() => setInspectProductId(product.id)}
-                  className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[1.5rem] border border-border/80 bg-white/90 shadow-[0_14px_40px_rgba(23,15,8,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_22px_55px_rgba(23,15,8,0.1)]"
+                  className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-white/90 shadow-[0_14px_40px_rgba(23,15,8,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_22px_55px_rgba(23,15,8,0.1)] sm:rounded-[1.5rem]"
                   data-testid={`card-product-${product.id}`}
                 >
                   <div>
-                    {/* Visual Header (click image for protected fullscreen view) */}
+                    {/* Visual Header: keep top Badge & Thickness pills on image, zero bottom category/rating overlay */}
                     <div
                       onClick={(e) => {
                         if (product.image) {
@@ -903,72 +906,75 @@ export default function CatalogPage() {
                         }
                       }}
                       onContextMenu={(e) => e.preventDefault()}
-                      className={`group/img relative flex h-40 w-full select-none flex-col justify-between overflow-hidden bg-[#f4e5d8] p-2.5 sm:h-44 ${
+                      className={`group/img relative flex h-28 w-full select-none flex-col justify-start overflow-hidden bg-[#f4e5d8] p-1.5 sm:h-44 sm:p-2.5 ${
                         product.image ? "cursor-zoom-in" : ""
                       }`}
                     >
                       <div className="absolute inset-0">
                         <ProductPreviewVisual
                           product={product}
-                          className="transition duration-500 group-hover:scale-105"
+                          className="transition duration-500 group-hover/img:scale-105"
                         />
                       </div>
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140b06]/80 via-transparent to-[#140b06]/35" />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#140b06]/45 to-transparent" />
 
                       <div className="relative z-10 flex items-center justify-between gap-1">
-                        <span className="rounded-full border border-orange-300/30 bg-[#1c110a]/85 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-orange-200 backdrop-blur-md">
+                        <span className="max-w-[92px] truncate rounded-full border border-orange-300/30 bg-[#1c110a]/85 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-orange-200 backdrop-blur-md sm:max-w-none sm:px-2.5 sm:text-[9px]">
                           {product.badge}
                         </span>
-                        <span className="rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-bold text-[#401707] shadow">
+                        <span className="shrink-0 rounded-full bg-white/95 px-1.5 py-0.5 text-[8px] font-bold text-[#401707] shadow sm:px-2 sm:text-[9px]">
                           {thickness.label}
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 flex items-center justify-between gap-1.5 rounded-lg bg-[#1c110a]/80 px-2.5 py-1 text-white backdrop-blur-md">
-                        <span className="truncate text-[10px] font-medium">{product.category}</span>
-                        <span className="flex shrink-0 items-center gap-1.5 text-[10px] font-bold text-orange-300">
-                          {product.image && (
-                            <Maximize2
-                              className="h-3 w-3 text-white/80 transition group-hover/img:text-amber-300"
-                              aria-label="View fullscreen"
-                            />
-                          )}
-                          ★ {product.rating}
                         </span>
                       </div>
                     </div>
 
+                    {/* Category & Rating Strip Directly Below Image */}
+                    <div className="flex items-center justify-between gap-1 border-b border-orange-100/80 bg-[#fbf5ef]/75 px-2.5 py-1 text-[9px] sm:px-4 sm:py-1.5 sm:text-[10px]">
+                      <span className="truncate font-semibold text-foreground/85">
+                        {product.category}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 font-bold text-orange-600 sm:gap-1.5">
+                        {product.image && (
+                          <Maximize2
+                            className="h-2.5 w-2.5 text-orange-500/75 sm:h-3 sm:w-3"
+                            aria-hidden="true"
+                          />
+                        )}
+                        ★ {product.rating}
+                      </span>
+                    </div>
+
                     {/* Title, Problem Solved & Options */}
-                    <div className="space-y-2 p-4">
+                    <div className="space-y-1.5 p-2.5 sm:space-y-2 sm:p-4">
                       <div>
-                        <h3 className="truncate font-display text-base font-semibold text-foreground transition-colors group-hover:text-orange-600 sm:text-lg">
+                        <h3 className="truncate font-display text-[13px] font-semibold leading-tight text-foreground transition-colors group-hover:text-orange-600 sm:text-lg">
                           {product.name}
                         </h3>
-                        <p className="mt-0.5 text-[11px] font-medium text-orange-700">
+                        <p className="mt-0.5 line-clamp-2 text-[10px] font-medium leading-tight text-orange-700 sm:line-clamp-none sm:text-[11px]">
                           {product.shortProblemSolved}
                         </p>
                       </div>
 
-                      <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                      <p className="hidden text-[11px] leading-snug text-muted-foreground sm:line-clamp-2">
                         {product.description}
                       </p>
 
                       {/* Inline Thickness & Finish Options */}
                       <div
-                        className="space-y-2 border-t border-border/70 pt-2.5"
+                        className="space-y-1.5 border-t border-border/70 pt-1.5 sm:space-y-2 sm:pt-2.5"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground sm:text-[9px]">
                             Thickness
                           </span>
-                          <div className="flex gap-1">
+                          <div className="flex flex-wrap gap-1">
                             {product.thicknessOptions.map((opt, idx) => (
                               <button
                                 key={opt.label}
                                 type="button"
                                 onClick={() => updateOption(product.id, "thicknessIdx", idx)}
-                                className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition ${
+                                className={`rounded-md border px-1.5 py-0.5 text-[9px] font-semibold transition sm:text-[10px] ${
                                   idx === safeSel.thicknessIdx
                                     ? "border-orange-500 bg-orange-50 text-[#7a2f0a]"
                                     : "border-border bg-white text-muted-foreground hover:bg-orange-50/40"
@@ -980,17 +986,17 @@ export default function CatalogPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="text-[8px] font-bold uppercase tracking-wider text-muted-foreground sm:text-[9px]">
                             Finish
                           </span>
-                          <div className="flex gap-1">
+                          <div className="flex flex-wrap gap-1">
                             {product.finishOptions.map((opt, idx) => (
                               <button
                                 key={opt.label}
                                 type="button"
                                 onClick={() => updateOption(product.id, "finishIdx", idx)}
-                                className={`rounded-md border px-1.5 py-0.5 text-[10px] font-semibold transition ${
+                                className={`rounded-md border px-1.5 py-0.5 text-[9px] font-semibold transition sm:text-[10px] ${
                                   idx === safeSel.finishIdx
                                     ? "border-[#140e09] bg-[#140e09] text-white"
                                     : "border-border bg-white text-muted-foreground hover:bg-orange-50/40"
@@ -1010,7 +1016,7 @@ export default function CatalogPage() {
                       {/* Metadata: Design Code + Swatch + Variant + Best Places */}
                       <div className="flex flex-wrap items-center gap-1 pt-0.5">
                         {product.primaryHex && product.designCode && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-white px-1.5 py-0.5 font-mono text-[9px] font-semibold text-foreground/85">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-white px-1.5 py-0.5 font-mono text-[8px] font-semibold text-foreground/85 sm:text-[9px]">
                             <span
                               className="h-2 w-2 rounded-full border border-black/15"
                               style={{ backgroundColor: product.primaryHex }}
@@ -1019,14 +1025,14 @@ export default function CatalogPage() {
                           </span>
                         )}
                         {product.variant && (
-                          <span className="rounded-md border border-orange-200 bg-orange-50/80 px-1.5 py-0.5 text-[9px] font-semibold text-orange-800">
+                          <span className="rounded-md border border-orange-200 bg-orange-50/80 px-1.5 py-0.5 text-[8px] font-semibold text-orange-800 sm:text-[9px]">
                             {product.variant}
                           </span>
                         )}
                         {product.places.slice(0, 2).map((place) => (
                           <span
                             key={place}
-                            className="rounded-md bg-[#fbf5ef] px-1.5 py-0.5 text-[9px] font-medium text-[#6d2b04]"
+                            className="hidden rounded-md bg-[#fbf5ef] px-1.5 py-0.5 text-[9px] font-medium text-[#6d2b04] sm:inline-flex"
                           >
                             {place}
                           </span>
@@ -1037,27 +1043,27 @@ export default function CatalogPage() {
 
                   {/* Card Footer */}
                   <div
-                    className="flex items-center justify-between gap-1 border-t border-border/70 px-4 pb-3.5 pt-2.5"
+                    className="flex flex-col items-stretch gap-1.5 border-t border-border/70 px-2.5 pb-2.5 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-4 sm:pb-3.5 sm:pt-2.5"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div>
-                      <span className="block text-[8px] font-bold uppercase tracking-widest text-muted-foreground">
-                        Configured Rate
+                    <div className="flex items-baseline justify-between sm:block">
+                      <span className="text-[8px] font-bold uppercase tracking-widest text-muted-foreground sm:block">
+                        Rate
                       </span>
-                      <span className="font-display text-base font-bold text-orange-600">
+                      <span className="font-display text-sm font-bold text-orange-600 sm:text-base">
                         ₹{unitPrice}{" "}
-                        <span className="font-sans text-[9px] font-normal text-muted-foreground">
+                        <span className="font-sans text-[8px] font-normal text-muted-foreground sm:text-[9px]">
                           / sq.ft
                         </span>
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center justify-between gap-1 sm:justify-end">
                       <button
                         type="button"
                         onClick={() => toggleCompare(product.id)}
                         title="Compare this system"
-                        className={`rounded-full border px-2 py-1 text-[10px] font-semibold transition ${
+                        className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold transition sm:px-2 sm:py-1 sm:text-[10px] ${
                           isCompared
                             ? "border-[#140e09] bg-[#140e09] text-white"
                             : "border-border bg-white text-foreground/80 hover:bg-orange-50"
@@ -1069,7 +1075,7 @@ export default function CatalogPage() {
                       <button
                         type="button"
                         onClick={() => setInspectProductId(product.id)}
-                        className="rounded-full bg-[#fbf5ef] px-2.5 py-1 text-[10px] font-semibold text-[#6d2b04] hover:bg-orange-100"
+                        className="rounded-full bg-[#fbf5ef] px-2 py-0.5 text-[9px] font-semibold text-[#6d2b04] hover:bg-orange-100 sm:px-2.5 sm:py-1 sm:text-[10px]"
                       >
                         Inspect
                       </button>
@@ -1077,16 +1083,80 @@ export default function CatalogPage() {
                         type="button"
                         onClick={() => addToCart(product, 450)}
                         title="Add to quote cart"
-                        className="rounded-full bg-orange-500 p-1.5 text-white shadow-sm hover:bg-orange-600"
+                        className="rounded-full bg-orange-500 p-1 text-white shadow-sm hover:bg-orange-600 sm:p-1.5"
                         data-testid={`button-add-cart-${product.id}`}
                       >
-                        <Plus className="h-3.5 w-3.5" />
+                        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </button>
                     </div>
                   </div>
                 </div>
               );
             })}
+
+            {/* Adaptive Filler Card when any filter/category leaves empty trailing grid columns */}
+            {(() => {
+              const count = filteredProducts.length;
+              const rem2 = count % 2;
+              const rem3 = count % 3;
+              const rem4 = count % 4;
+              if (rem2 === 0 && rem3 === 0 && rem4 === 0) return null;
+
+              const spanClass = [
+                rem2 === 1 ? "flex col-span-1" : "hidden",
+                rem3 === 1
+                  ? "lg:flex lg:col-span-2"
+                  : rem3 === 2
+                    ? "lg:flex lg:col-span-1"
+                    : "lg:hidden",
+                rem4 === 1
+                  ? "xl:flex xl:col-span-3"
+                  : rem4 === 2
+                    ? "xl:flex xl:col-span-2"
+                    : rem4 === 3
+                      ? "xl:flex xl:col-span-1"
+                      : "xl:hidden",
+              ].join(" ");
+
+              return (
+                <div
+                  className={`${spanClass} flex-col justify-between overflow-hidden rounded-2xl border border-orange-300/30 bg-[linear-gradient(145deg,#1d120a_0%,#2b1a0e_55%,#130b06_100%)] p-3.5 text-white shadow-[0_14px_40px_rgba(23,15,8,0.12)] sm:rounded-[1.5rem] sm:p-6`}
+                >
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/10 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-200">
+                      <Sparkles className="h-3 w-3" />
+                      Custom Shade Studio
+                    </span>
+                    <h3 className="font-display text-base font-semibold leading-snug text-white sm:text-xl">
+                      Don&apos;t see your exact shade or floor size?
+                    </h3>
+                    <p className="text-[11px] leading-relaxed text-white/75 sm:text-xs">
+                      We custom-tint metallic swirls, monocolor RAL shades, Alpona inlays, and 3D
+                      artwork on-site across Kolkata, Kharagpur, Medinipur, Jhargram &amp; Bankura.
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-white/10">
+                    <a
+                      href="https://wa.me/919732990333?text=Hello%20Bengal%20Epoxy!%20I%20would%20like%20a%20custom%20shade%20or%20free%20site%20visit."
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3.5 py-1.5 text-[10px] font-semibold text-white shadow transition hover:bg-orange-400 sm:px-4 sm:py-2 sm:text-xs"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      Request Custom Shade
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection("calculator")}
+                      className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white transition hover:bg-white/20 sm:px-3.5 sm:py-2 sm:text-xs"
+                    >
+                      Estimate Cost
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1099,7 +1169,7 @@ export default function CatalogPage() {
               data-testid="button-bottom-toggle-all-designs"
             >
               {showAllInAllTab
-                ? "Collapse to Top 10 Curated Designs"
+                ? `Collapse to Top ${TOP_ALL_DESIGN_IDS.length} Curated Designs`
                 : `View All ${CATALOG_PRODUCTS.length} Epoxy Designs & Shades →`}
             </button>
           </div>
