@@ -951,7 +951,6 @@ const gallerySchema = {
       : `https://bengalepoxy.com${item.image.startsWith("/") ? "" : "/"}${item.image}`,
     caption: `${item.title} — ${item.location}`,
     keywords: item.keywords,
-    creator: { "@id": "https://bengalepoxy.com/#organization" },
     representativeOfPage: true,
   })),
 };
