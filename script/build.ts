@@ -1,6 +1,8 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
 import { rm, readFile } from "fs/promises";
+import path from "path";
+import { runPrerender } from "./prerender";
 
 // server deps to bundle to reduce openat(2) syscalls
 // which helps cold start times
@@ -14,6 +16,9 @@ async function buildAll() {
 
   console.log("building client...");
   await viteBuild();
+
+  console.log("prerendering static route HTML...");
+  await runPrerender(path.resolve(process.cwd(), "dist", "public"));
 
   console.log("building server...");
   const pkg = JSON.parse(await readFile("package.json", "utf-8"));

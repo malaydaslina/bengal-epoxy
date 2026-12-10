@@ -1071,6 +1071,7 @@ function ScrollSpyNav(props: {
     { id: "protocol", label: "Process" },
     { id: "services", label: "Services", desktopOnly: true },
     { id: "packages", label: "Packages" },
+    { id: "locations", label: "Locations", desktopOnly: true },
     { id: "guarantee", label: "Warranty", desktopOnly: true },
     { id: "pricing", label: "Calculator" },
     { id: "gallery", label: "Gallery" },
@@ -1630,34 +1631,14 @@ export default function BengalEpoxyLanding() {
     [epoxyType],
   );
 
-  const brandSchema = useMemo(() => {
-    return {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "FAQPage",
-          "@id": "https://bengalepoxy.com/#faq",
-          mainEntityOfPage: "https://bengalepoxy.com/",
-          about: { "@id": "https://bengalepoxy.com/#brand" },
-          mainEntity: faqItems.map((item) => ({
-            "@type": "Question",
-            name: item.en.q,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: item.en.a.replace(/<[^>]+>/g, ""),
-            },
-          })),
-        },
-      ],
-    };
-  }, []);
-
   useRouteSeo({
     title: "Bengal Epoxy | Metallic, Seamless & Industrial Epoxy Flooring in Kolkata & West Bengal",
     description:
       "Bengal Epoxy is West Bengal's premier epoxy flooring specialist serving Kolkata, Kharagpur, Medinipur, Jhargram & Bankura—seamless 3mm monocolor, 5mm metallic flow, marble-inspired, 3D optical, waterproofing, ESD anti-static & 5mm–6mm heavy industrial epoxy floors with free site inspections.",
     canonicalPath: "/",
     ogType: "website",
+    ogImage: "/og/metallic-epoxy-floor-kolkata.webp",
+    ogImageAlt: "Seamless metallic ocean epoxy flooring installed by Bengal Epoxy in West Bengal",
     jsonLd: {
       "@context": "https://schema.org",
       "@graph": [
@@ -1934,10 +1915,6 @@ export default function BengalEpoxyLanding() {
       {showIntro ? <IntroScreen fading={introFading} /> : null}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(brandSchema) }}
-      />
-      <script
-        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(gallerySchema) }}
       />
       <div id="top" />
@@ -2057,6 +2034,7 @@ export default function BengalEpoxyLanding() {
                   </div>
                 ))}
               </div>
+
             </div>
 
             <div className="relative pt-12 lg:pt-0">
@@ -2751,14 +2729,27 @@ export default function BengalEpoxyLanding() {
             subtitle="Expanding our premium epoxy flooring services across Kolkata, Kharagpur, Medinipur, Jhargram, and Bankura."
           />
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {["Kolkata", "Kharagpur", "Medinipur", "Jhargram", "Bankura"].map((city) => (
-              <span
-                key={city}
-                className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs"
+            {[
+              { city: "Kolkata", path: "/epoxy-flooring/kolkata/" },
+              { city: "Kharagpur", path: "/epoxy-flooring/kharagpur/" },
+              { city: "Medinipur", path: "/epoxy-flooring/medinipur/" },
+              { city: "Jhargram (HQ)", path: "/epoxy-flooring/jhargram/" },
+              { city: "Bankura", path: "/epoxy-flooring/bankura/" },
+              { city: "All Areas Map", path: "/epoxy-flooring/" },
+            ].map((item) => (
+              <a
+                key={item.city}
+                href={item.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLocation(item.path);
+                }}
+                data-testid={`link-location-tab-${item.city.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-white/85 px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-xs transition hover:-translate-y-0.5 hover:border-orange-400 hover:text-orange-700"
               >
                 <MapPin className="h-3.5 w-3.5 text-orange-600" />
-                {city}
-              </span>
+                {item.city}
+              </a>
             ))}
           </div>
           <div className="be-reveal relative mt-10">
@@ -3853,6 +3844,17 @@ export default function BengalEpoxyLanding() {
                       data-testid="link-footer-catalogue"
                     >
                       Catalogue
+                    </a>
+                    <a
+                      href="/epoxy-flooring/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setLocation("/epoxy-flooring/");
+                      }}
+                      className="transition hover:text-orange-300"
+                      data-testid="link-footer-locations"
+                    >
+                      Service Areas
                     </a>
                     <a
                       href="/blog"

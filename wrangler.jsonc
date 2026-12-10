@@ -11,7 +11,12 @@
       "/catalogue",
       "/catalog",
       "/blog",
-      "/blog/*"
+      "/blog/*",
+      "/epoxy-flooring",
+      "/epoxy-flooring/*",
+      "/bn/epoxy-flooring",
+      "/bn/epoxy-flooring/*",
+      "/epoxy-flooring-*"
     ]
   },
   "observability": {

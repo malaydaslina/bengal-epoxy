@@ -1,46 +1,154 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://bengalepoxy.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/kolkata/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/kolkata/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/kolkata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/kolkata/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/kolkata/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/kolkata/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/kolkata/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/kolkata/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/jhargram/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/jhargram/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/jhargram/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/jhargram/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/jhargram/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/jhargram/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/jhargram/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/jhargram/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/kharagpur/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/kharagpur/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/kharagpur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/kharagpur/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/kharagpur/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/kharagpur/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/kharagpur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/kharagpur/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/medinipur/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/medinipur/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/medinipur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/medinipur/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/medinipur/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/medinipur/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/medinipur/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/medinipur/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/epoxy-flooring/bankura/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/bankura/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/bankura/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/bankura/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bengalepoxy.com/bn/epoxy-flooring/bankura/</loc>
+    <xhtml:link rel="alternate" hreflang="en-IN" href="https://bengalepoxy.com/epoxy-flooring/bankura/" />
+    <xhtml:link rel="alternate" hreflang="bn-IN" href="https://bengalepoxy.com/bn/epoxy-flooring/bankura/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bengalepoxy.com/epoxy-flooring/bankura/" />
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://bengalepoxy.com/catalogue</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bengalepoxy.com/blog</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://bengalepoxy.com/blog/kolkata-homes-switching-to-epoxy</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://bengalepoxy.com/blog/industrial-epoxy-for-haldia-factories</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://bengalepoxy.com/blog/metallic-vs-solid-epoxy-guide</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://bengalepoxy.com/blog/before-and-after-epoxy-transformations</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 </urlset>
-

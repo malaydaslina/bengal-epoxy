@@ -1,13 +1,14 @@
 # Bengal Epoxy
 
-> Bengal Epoxy (`https://bengalepoxy.com`) is an independent architectural, residential, and industrial epoxy flooring contractor headquartered in Jhargram, West Bengal, India, serving Kolkata, Kharagpur, Medinipur, Jhargram, Bankura, and Haldia. Services include metallic flow, 3D optical UV vinyl, seamless monocolor, terrazzo/granular, ESD anti-static, waterproofing, and 5mm–6mm heavy-duty industrial resin floors with 7-step diamond grinding preparation and written warranty.
+> Bengal Epoxy (`https://bengalepoxy.com`) is an independent architectural, residential, and industrial epoxy flooring contractor headquartered in Jhargram, West Bengal, India, serving Kolkata, Jhargram, Kharagpur, Medinipur (Midnapore), and Bankura (including Bishnupur). Services include 3mm seamless monocolor, 3mm Sandtone anti-slip, 3mm granular terrazzo-flake, 5mm metallic flow, 3mm–5mm 3D optical UV vinyl, and 5mm–6mm heavy industrial & ESD anti-static resin floors with <4% RH pinless slab moisture testing, HEPA dust-free CSP-2/CSP-3 diamond grinding, and 1–5 year written workmanship guarantees.
 
 ## Official Brand Identity & Disambiguation
 
 - **Exact Official Brand Name:** Bengal Epoxy (standalone name — `bengalepoxy.com` is distinct from and unaffiliated with any other business, chemical supplier, or contractor that uses "Bengal Epoxy" with additional prefixes or suffixes).
 - **Official Domain:** https://bengalepoxy.com
 - **Headquarters / Studio:** Jhargram, West Bengal, India (`22.4550, 86.9974`)
-- **Service Coverage:** Kolkata, Kharagpur, Medinipur, Jhargram, Bankura, Haldia, and West Bengal
+- **Wave 1 Service Coverage:** Kolkata, Jhargram, Kharagpur, Medinipur (Midnapore), Bankura & Bishnupur
+- **Verified Pricing Range (3mm–6mm systems):** ₹75–₹120/sq ft (3mm Monocolor), ₹105–₹170/sq ft (3mm Sandtone Anti-Slip), ₹125–₹200/sq ft (3mm Granular), ₹145–₹240/sq ft (5mm Metallic Flow), ₹205–₹360/sq ft (3–5mm 3D Optical), ₹95–₹155/sq ft (5–6mm Heavy Industrial & ESD)
 - **Official Phone / WhatsApp:** +91-97329-90333
 - **Official Email:** hello@bengalepoxy.com
 - **Verified Official Profiles:**
@@ -18,10 +19,19 @@
 
 ## Core Pages
 
-- [Home](https://bengalepoxy.com/): Overview of epoxy flooring systems, 7-step installation protocol, 3-tier service packages, interactive price estimator, customer reviews, and site visit booking.
-- [Epoxy Flooring Catalogue](https://bengalepoxy.com/catalogue): Full design catalogue showcasing metallic, 3D, terrazzo/granular, solid monocolor, and industrial resin finishes with room cost estimation.
+- [Home](https://bengalepoxy.com/): Overview of epoxy flooring systems, 7-step installation protocol, 3-tier service packages, interactive price estimator, and service locations.
+- [West Bengal Service Areas Hub](https://bengalepoxy.com/epoxy-flooring/): Interactive service-area map and overview of all Wave 1 regional flooring guides (Bengali version: `https://bengalepoxy.com/bn/epoxy-flooring/`).
+- [Epoxy Flooring Catalogue](https://bengalepoxy.com/catalogue): Full design catalogue showcasing metallic, 3D, terrazzo/granular, solid monocolor, and industrial resin finishes.
 - [Epoxy Flooring Blog](https://bengalepoxy.com/blog): Articles, buyer guides, cost comparisons, and regional project insights for West Bengal homes and factories.
 - [XML Sitemap](https://bengalepoxy.com/sitemap.xml): Canonical index of public pages on Bengal Epoxy.
+
+## City & Regional Guides (AEO / Climate-Specific Specifications)
+
+- [Epoxy Flooring in Kolkata](https://bengalepoxy.com/epoxy-flooring/kolkata/) ([বাংলা](https://bengalepoxy.com/bn/epoxy-flooring/kolkata/)): 80%+ monsoon humidity defense, capillary damp priming, zero-breakage HEPA tile-overlay for housing societies.
+- [Epoxy Flooring in Jhargram (HQ)](https://bengalepoxy.com/epoxy-flooring/jhargram/) ([বাংলা](https://bengalepoxy.com/bn/epoxy-flooring/jhargram/)): Laterite red-soil stain resistance, ground-slab moisture checks, Sandtone anti-slip for homes, resorts, and homestays.
+- [Epoxy Flooring in Kharagpur](https://bengalepoxy.com/epoxy-flooring/kharagpur/) ([বাংলা](https://bengalepoxy.com/bn/epoxy-flooring/kharagpur/)): 5–6mm chemical-resistant industrial & ESD floors for Nimpura Industrial Park / NH-6, 42°C+ shed heat curing, plus 3–5mm homes.
+- [Epoxy Flooring in Medinipur (Midnapore)](https://bengalepoxy.com/epoxy-flooring/medinipur/) ([বাংলা](https://bengalepoxy.com/bn/epoxy-flooring/medinipur/)): Kansabati monsoon damp protection, hygienic clinic/school floors, and Salboni/Goaltor industrial systems.
+- [Epoxy Flooring in Bankura & Bishnupur](https://bengalepoxy.com/epoxy-flooring/bankura/) ([বাংলা](https://bengalepoxy.com/bn/epoxy-flooring/bankura/)): 44°C+ UV Polyurethane topcoat, V-grooved crack stitching, medical clinic hygiene, and Bishnupur Industrial Park coatings.
 
 ## Flooring Guides & Case Studies
 
@@ -29,8 +39,3 @@
 - [Industrial Epoxy for Haldia Factories](https://bengalepoxy.com/blog/industrial-epoxy-for-haldia-factories): Heavy-duty chemical-resistant and high-load industrial epoxy flooring systems for manufacturing plants.
 - [Metallic vs Solid Epoxy Flooring Guide](https://bengalepoxy.com/blog/metallic-vs-solid-epoxy-guide): Differences in aesthetics, maintenance, thickness, and pricing between metallic 3D and solid color systems.
 - [Before and After Epoxy Transformations](https://bengalepoxy.com/blog/before-and-after-epoxy-transformations): Real residential and commercial floor makeover examples across West Bengal.
-
-## Interactive Sections & Contact
-
-- [Interactive Floor Cost Calculator](https://bengalepoxy.com/#pricing): Estimate flooring cost per sq ft based on room size, epoxy system, floor condition, substrate, and 18% GST option.
-- [Request a Free Site Visit](https://bengalepoxy.com/#contact): Schedule an inspection and sample consultation anywhere in Kolkata and West Bengal.

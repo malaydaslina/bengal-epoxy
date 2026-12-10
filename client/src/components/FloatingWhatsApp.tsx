@@ -1,32 +1,54 @@
 import { useLocation } from "wouter";
+import { LOCATIONS_DATA, isCitySlug } from "@/data/locations";
 
 const WHATSAPP_NUMBER = "919732990333";
 
 function getPrefilledMessage(pathname: string): string {
-  if (pathname === "/catalogue" || pathname === "/catalog") {
+  const cleanPath = pathname.replace(/\/+$/, "") || "/";
+  if (cleanPath === "/catalogue" || cleanPath === "/catalog") {
     return "Hi Bengal Epoxy! I am exploring your catalogue and would like help selecting a finish or booking a site inspection.";
   }
-  if (pathname.startsWith("/blog")) {
+  if (cleanPath.startsWith("/blog")) {
     return "Hi Bengal Epoxy! I was reading your flooring guide and have a quick question about my project.";
+  }
+  const bnMatch = cleanPath.match(/^\/bn\/epoxy-flooring\/([^/]+)$/);
+  if (bnMatch && isCitySlug(bnMatch[1])) {
+    return LOCATIONS_DATA[bnMatch[1]].hero.whatsappPrefill.bn;
+  }
+  const enMatch = cleanPath.match(/^\/epoxy-flooring\/([^/]+)$/);
+  if (enMatch && isCitySlug(enMatch[1])) {
+    return LOCATIONS_DATA[enMatch[1]].hero.whatsappPrefill.en;
+  }
+  if (cleanPath === "/bn/epoxy-flooring") {
+    return "নমস্কার Bengal Epoxy, আমি আমার এলাকার জন্য এপক্সি ফ্লোরিং সম্পর্কে জানতে চাই।";
+  }
+  if (cleanPath === "/epoxy-flooring") {
+    return "Hello Bengal Epoxy, I am browsing your West Bengal service areas and would like an estimate for my location.";
   }
   return "Hi Bengal Epoxy! I would like to discuss epoxy flooring options and book a free site visit.";
 }
 
 /**
- * Compact floating WhatsApp quick-access button rendered across crucial pages
- * (`/`, `/catalogue`, `/catalog`, `/blog`, `/blog/:slug`).
+ * Compact floating WhatsApp quick-access button rendered across core pages
+ * (`/`, `/catalogue`, `/catalog`, `/blog/*`, `/epoxy-flooring/*`, `/bn/epoxy-flooring/*`).
  */
 export function FloatingWhatsApp() {
   const [location] = useLocation();
+  const cleanPath = location.replace(/\/+$/, "") || "/";
 
-  const isCatalog = location === "/catalogue" || location === "/catalog";
-  const isBlog = location === "/blog" || location.startsWith("/blog/");
-  const isCrucialPage = location === "/" || isCatalog || isBlog;
+  const isCatalog = cleanPath === "/catalogue" || cleanPath === "/catalog";
+  const isBlog = cleanPath === "/blog" || cleanPath.startsWith("/blog/");
+  const isLocation =
+    cleanPath === "/epoxy-flooring" ||
+    cleanPath.startsWith("/epoxy-flooring/") ||
+    cleanPath === "/bn/epoxy-flooring" ||
+    cleanPath.startsWith("/bn/epoxy-flooring/");
+  const isCrucialPage = cleanPath === "/" || isCatalog || isBlog || isLocation;
 
   if (!isCrucialPage) return null;
 
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    getPrefilledMessage(location),
+    getPrefilledMessage(cleanPath),
   )}`;
 
   // Clear the mobile sticky bottom app bar on `/catalogue` screens under `md`
